@@ -1,0 +1,13 @@
+# The 16-bit Microsoft tools expect DOS line endings (CRLF).
+# Git stores these files with LF and always checks them out with CRLF.
+*.C     text eol=crlf
+*.CPP   text eol=crlf
+*.H     text eol=crlf
+*.RC    text eol=crlf
+*.DEF   text eol=crlf
+*.MAK   text eol=crlf
+
+# Never convert binary files.
+*.BMP   binary
+*.ICO   binary
+*.CUR   binary

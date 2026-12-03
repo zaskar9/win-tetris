@@ -1,0 +1,36 @@
+# Microsoft Visual C++ 1.0 (16-bit, Visual Workbench)
+#
+# Keep under version control: *.CPP, *.C, *.H, *.RC, *.DEF, *.MAK,
+# *.ICO, *.BMP, *.CUR. The .MAK file is the Visual Workbench project.
+#
+# Patterns are uppercase because the tools write uppercase DOS names.
+
+# Compiler output
+*.OBJ
+*.PCH
+*.PDB
+
+# Resource compiler output
+*.RES
+
+# Linker output
+*.EXE
+*.MAP
+
+# Linker response files written by the project makefile
+*.CRF
+MSVC.BND
+
+# Source browser database
+*.SBR
+*.BSC
+
+# App Studio cache, rebuilt from the .RC file
+*.APS
+
+# Visual Workbench window layout and session state
+*.VCW
+*.WSP
+
+# macOS
+.DS_Store
