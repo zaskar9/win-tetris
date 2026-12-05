@@ -1,7 +1,7 @@
-; tetris.def : Module definition file for Lesson 3.
+; tetris.def : Module definition file for Lesson 4.
 
 NAME         TETRIS
-DESCRIPTION  'Learn Visual C++ 1.0, Lesson 3: Tetris board'
+DESCRIPTION  'Learn Visual C++ 1.0, Lesson 4: Tetris board in MFC'
 
 EXETYPE      WINDOWS
 
