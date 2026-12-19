@@ -6,8 +6,8 @@ PROGTYPE = 0
 CALLER = 
 ARGS = 
 DLLS = 
-D_RCDEFINES = -d_DEBUG
-R_RCDEFINES = -dNDEBUG
+D_RCDEFINES = /d_DEBUG
+R_RCDEFINES = /dNDEBUG
 ORIGIN = MSVC
 ORIGIN_VER = 1.00
 PROJPATH = C:\TETRIS\
@@ -16,20 +16,20 @@ CC = cl
 CPP = cl
 CXX = cl
 CCREATEPCHFLAG = 
-CPPCREATEPCHFLAG = 
+CPPCREATEPCHFLAG = /YcSTDAFX.H
 CUSEPCHFLAG = 
-CPPUSEPCHFLAG = 
+CPPUSEPCHFLAG = /YuSTDAFX.H
 FIRSTC =             
-FIRSTCPP = MAINFRM.CPP 
+FIRSTCPP = STDAFX.CPP  
 RC = rc
-CFLAGS_D_WEXE = /nologo /W3 /FR /G2 /Zi /D_DEBUG /Od /AM /GA /Fd"TETRIS.PDB"
-CFLAGS_R_WEXE = /nologo /W3 /FR /O1 /DNDEBUG /AM /GA
-LFLAGS_D_WEXE = /NOLOGO /ONERROR:NOEXE /NOD /PACKC:61440 /CO /ALIGN:16 /STACK:10240
-LFLAGS_R_WEXE = /NOLOGO /ONERROR:NOEXE /NOD /PACKC:61440 /ALIGN:16 /STACK:10240
-LIBS_D_WEXE = mafxcwd oldnames libw commdlg shell olecli olesvr mlibcew
-LIBS_R_WEXE = mafxcw oldnames libw commdlg shell olecli olesvr mlibcew
-RCFLAGS = /nologo
-RESFLAGS = /nologo
+CFLAGS_D_WEXE = /nologo /G2 /W3 /Zi /AM /Od /D "_DEBUG" /FR /GA /Fd"TETRIS.PDB" /Fp"TETRIS.PCH" 
+CFLAGS_R_WEXE = /nologo /Gs /G2 /W3 /AM /O1 /D "NDEBUG" /FR /GA 
+LFLAGS_D_WEXE = /NOLOGO /NOD /PACKC:61440 /STACK:10240 /ALIGN:16 /ONERROR:NOEXE /CO
+LFLAGS_R_WEXE = /NOLOGO /NOD /PACKC:61440 /STACK:10240 /ALIGN:16 /ONERROR:NOEXE
+LIBS_D_WEXE = mafxcwd oldnames libw mlibcew commdlg olesvr olecli shell 
+LIBS_R_WEXE = mafxcw oldnames libw mlibcew commdlg olesvr olecli shell 
+RCFLAGS = /nologo /z
+RESFLAGS = /nologo /t
 RUNFLAGS = 
 DEFFILE = TETRIS.DEF
 OBJS_EXT = 
@@ -49,39 +49,73 @@ RCDEFINES = $(R_RCDEFINES)
 !endif
 !if [if exist MSVC.BND del MSVC.BND]
 !endif
-SBRS = MAINFRM.SBR \
-		TETRIS.SBR
+SBRS = STDAFX.SBR \
+		TETRIS.SBR \
+		MAINFRM.SBR \
+		TETRIDOC.SBR \
+		TETRIVW.SBR
 
 
-MAINFRM_DEP = c:\tetris\mainfrm.h
+TETRIS_RCDEP = c:\tetris\res\tetris.ico \
+	c:\tetris\res\tetris.rc2
 
 
-TETRIS_DEP = c:\tetris\tetris.h
+STDAFX_DEP = c:\tetris\stdafx.h
 
 
-TETRIS_RCDEP = c:\tetris\tetris.ico \
-	c:\tetris\title.bmp \
-	c:\tetris\score.bmp
+TETRIS_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\mainfrm.h \
+	c:\tetris\tetridoc.h \
+	c:\tetris\tetrivw.h
+
+
+MAINFRM_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\mainfrm.h
+
+
+TETRIDOC_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\tetridoc.h
+
+
+TETRIVW_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\tetridoc.h \
+	c:\tetris\tetrivw.h
 
 
 all:	$(PROJ).EXE $(PROJ).BSC
 
-MAINFRM.OBJ:	MAINFRM.CPP $(MAINFRM_DEP)
-	$(CPP) $(CFLAGS) $(CPPCREATEPCHFLAG) /c MAINFRM.CPP
+TETRIS.RES:	TETRIS.RC $(TETRIS_RCDEP)
+	$(RC) $(RCFLAGS) $(RCDEFINES) -r TETRIS.RC
+
+STDAFX.OBJ:	STDAFX.CPP $(STDAFX_DEP)
+	$(CPP) $(CFLAGS) $(CPPCREATEPCHFLAG) /c STDAFX.CPP
 
 TETRIS.OBJ:	TETRIS.CPP $(TETRIS_DEP)
 	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c TETRIS.CPP
 
-TETRIS.RES:	TETRIS.RC $(TETRIS_RCDEP)
-	$(RC) $(RCFLAGS) $(RCDEFINES) -r TETRIS.RC
+MAINFRM.OBJ:	MAINFRM.CPP $(MAINFRM_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c MAINFRM.CPP
+
+TETRIDOC.OBJ:	TETRIDOC.CPP $(TETRIDOC_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c TETRIDOC.CPP
+
+TETRIVW.OBJ:	TETRIVW.CPP $(TETRIVW_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c TETRIVW.CPP
 
 
 $(PROJ).EXE::	TETRIS.RES
 
-$(PROJ).EXE::	MAINFRM.OBJ TETRIS.OBJ $(OBJS_EXT) $(DEFFILE)
+$(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ $(OBJS_EXT) $(DEFFILE)
 	echo >NUL @<<$(PROJ).CRF
-MAINFRM.OBJ +
+STDAFX.OBJ +
 TETRIS.OBJ +
+MAINFRM.OBJ +
+TETRIDOC.OBJ +
+TETRIVW.OBJ +
 $(OBJS_EXT)
 $(PROJ).EXE
 $(MAPFILE)

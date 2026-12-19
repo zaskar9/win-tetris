@@ -1,25 +1,120 @@
-// tetris.cpp : The application object.
+// tetris.cpp : Defines the class behaviors for the application.
 //
-// Learn Visual C++ 1.0, Lesson 4.
-// You write this file yourself, step by step, as the lesson describes.
-// Look for the TODO comments.
 
-#include <afxwin.h>
-// #include "resource.h"
-#include "tetris.h"
+#include "stdafx.h"
+#include "tetris.h"       
+#include <stdlib.h>
 
-// TODO (step 2): include the header of the main window class
-#include "mainfrm.h" 
-                   
-// TODO (step 1): define the one and only application object
-CTetrisApp theApp;
+#include "mainfrm.h"
+#include "tetridoc.h"
+#include "tetrivw.h"
 
-// TODO (step 1): implement InitInstance. It creates the main window,
-// shows it, and returns TRUE. In step 2, the window becomes a CMainFrame.
+#ifdef _DEBUG
+#undef THIS_FILE
+static char BASED_CODE THIS_FILE[] = __FILE__;
+#endif
+
+/////////////////////////////////////////////////////////////////////////////
+// CTetrisApp
+
+BEGIN_MESSAGE_MAP(CTetrisApp, CWinApp)
+    //{{AFX_MSG_MAP(CTetrisApp)
+    ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
+    //}}AFX_MSG_MAP
+    // Standard file based document commands
+    ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
+    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+END_MESSAGE_MAP()
+
+/////////////////////////////////////////////////////////////////////////////
+// CTetrisApp construction
+
+CTetrisApp::CTetrisApp()
+{
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// The one and only CTetrisApp object
+
+CTetrisApp NEAR theApp;
+
+/////////////////////////////////////////////////////////////////////////////
+// CTetrisApp initialization
+
 BOOL CTetrisApp::InitInstance()
 {
-    m_pMainWnd = new CMainFrame();
-    m_pMainWnd->ShowWindow(m_nCmdShow);
-    m_pMainWnd->UpdateWindow();
+    // Standard initialization
+
+    SetDialogBkColor();        // set dialog background color to gray
+    LoadStdProfileSettings();  // Load standard INI file options (including MRU)
+
+    // Register document templates
+
+    AddDocTemplate(new CSingleDocTemplate(IDR_MAINFRAME,
+            RUNTIME_CLASS(CTetrisDoc),
+            RUNTIME_CLASS(CMainFrame),     // main SDI frame window
+            RUNTIME_CLASS(CTetrisView)));
+
+    // initialize random numbers
+    srand((unsigned)GetTickCount());
+
+    // create a new (empty) document
+    OnFileNew();
+
+    if (m_lpCmdLine[0] != '\0')
+    {
+    }
+
     return TRUE;
-}                                   
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// CAboutDlg dialog used for App About
+
+class CAboutDlg : public CDialog
+{
+public:
+    CAboutDlg();
+
+// Dialog Data
+    //{{AFX_DATA(CAboutDlg)
+    enum { IDD = IDD_ABOUTBOX };
+    //}}AFX_DATA
+
+// Implementation
+protected:
+    virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+    //{{AFX_MSG(CAboutDlg)
+        // No message handlers
+    //}}AFX_MSG
+    DECLARE_MESSAGE_MAP()
+};
+
+CAboutDlg::CAboutDlg() : CDialog(CAboutDlg::IDD)
+{
+    //{{AFX_DATA_INIT(CAboutDlg)
+    //}}AFX_DATA_INIT
+}
+
+void CAboutDlg::DoDataExchange(CDataExchange* pDX)
+{
+    CDialog::DoDataExchange(pDX);
+    //{{AFX_DATA_MAP(CAboutDlg)
+    //}}AFX_DATA_MAP
+}
+
+BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
+    //{{AFX_MSG_MAP(CAboutDlg)
+        // No message handlers
+    //}}AFX_MSG_MAP
+END_MESSAGE_MAP()
+
+// App command to run the dialog
+void CTetrisApp::OnAppAbout()
+{
+    CAboutDlg aboutDlg;
+    aboutDlg.DoModal();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// CTetrisApp commands

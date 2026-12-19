@@ -1,38 +1,35 @@
-// mainfrm.h : The main window, which draws the board.
+// mainfrm.h : interface of the CMainFrame class
 //
-// Learn Visual C++ 1.0, Lesson 4.
+/////////////////////////////////////////////////////////////////////////////
 
-// TODO (step 2): declare CMainFrame, derived from CFrameWnd, with a
-// constructor
 class CMainFrame : public CFrameWnd
 {
+protected: // create from serialization only
+    CMainFrame();
+    DECLARE_DYNCREATE(CMainFrame)
+
+// Attributes
 public:
-    CMainFrame();                   
-    
-protected:    
-    // TODO (step 3): add the brushes, the message map, OnPaint and the
-    // drawing helpers for cells and pieces
-    CBrush  m_abrPieces[7];     
 
-    // TODO (step 4): add the bitmaps, the font and the remaining helpers
-    CBitmap m_bmTitle;
-    CBitmap m_bmScore;
-    CFont   m_fnArial28;
-    
-    // TODO (step 5): add the handlers for the menu commands
-    void DrawCell(CDC* pDC, int col, int row, CBrush* pBrush);                            
-    void DrawPiece(CDC* pDC, int nPiece, int nRot, int col, int row);
-    void DrawFrame(CDC* pDC);
-    void DrawBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y);
-    void DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel);
-    
-    afx_msg void OnPaint();
+// Operations
+public:
 
-    afx_msg void OnNewGame();
-    afx_msg void OnExit();
-    afx_msg void OnHowToPlay();
-    afx_msg void OnAbout();
-    
+// Implementation
+public:
+    virtual ~CMainFrame();
+    virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+#ifdef _DEBUG
+    virtual void AssertValid() const;
+    virtual void Dump(CDumpContext& dc) const;
+#endif
+
+
+
+// Generated message map functions
+protected:
+    //{{AFX_MSG(CMainFrame)
+    //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
-};    
+};
 
+/////////////////////////////////////////////////////////////////////////////
