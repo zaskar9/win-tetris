@@ -35,7 +35,8 @@ public:
 
     //{{AFX_MSG(CTetrisApp)
     afx_msg void OnAppAbout();
-    //}}AFX_MSG
+	afx_msg void OnHelpHowtoplay();
+	//}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

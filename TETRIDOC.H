@@ -49,7 +49,8 @@ protected:
 // Generated message map functions
 protected:
     //{{AFX_MSG(CTetrisDoc)
-    //}}AFX_MSG
+	afx_msg void OnGameNextPiece();
+	//}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

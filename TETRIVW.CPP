@@ -34,6 +34,8 @@ IMPLEMENT_DYNCREATE(CTetrisView, CView)
 
 BEGIN_MESSAGE_MAP(CTetrisView, CView)
     //{{AFX_MSG_MAP(CTetrisView)
+    ON_COMMAND(ID_GAME_GRID, OnGameGrid)
+    ON_UPDATE_COMMAND_UI(ID_GAME_GRID, OnUpdateGameGrid)
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -51,8 +53,7 @@ CTetrisView::CTetrisView()
     m_fnArial28.CreateFont(-28, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
                            ANSI_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
                            PROOF_QUALITY, VARIABLE_PITCH | FF_SWISS, "Arial");
-
-
+    m_bGrid = FALSE;                       
 }
 
 CTetrisView::~CTetrisView()
@@ -69,6 +70,10 @@ void CTetrisView::OnDraw(CDC* pDC)
     DrawBitmap(pDC, &m_bmTitle, (CLIENT_CX - 360) / 2, 10);
     DrawBitmap(pDC, &m_bmScore, SCORE_X, SCORE_Y);
     DrawFrame(pDC);
+    if (m_bGrid)
+    {
+        DrawGrid(pDC);
+    }
     for (int row = 0; row < CTetrisDoc::ROWS; row++) 
     {
         for (int col = 0; col < CTetrisDoc::COLS; col++) 
@@ -126,6 +131,28 @@ void CTetrisView::DrawFrame(CDC* pDC)
     pDC->LineTo(l - 3, b + 2);
     pDC->LineTo(l - 3, t);
     pDC->LineTo(l - 1, t);
+    pDC->SelectObject(cpenOld);
+}
+
+void CTetrisView::DrawGrid(CDC* pDC)
+{
+    int l = BOARD_X;
+    int t = BOARD_Y;
+    int r = BOARD_X + CTetrisDoc::COLS * CELL;
+    int b = BOARD_Y + CTetrisDoc::ROWS * CELL;
+    CPen* cpenOld = (CPen*)pDC->SelectStockObject(WHITE_PEN);
+    for (int col = 1; col < CTetrisDoc::COLS; col++)
+    {   
+        int x = BOARD_X - 1 + col * CELL;
+        pDC->MoveTo(x, t);
+        pDC->LineTo(x, b);
+    }
+    for (int row = 0; row < CTetrisDoc::ROWS; row++)
+    {
+        int y = BOARD_Y + row * CELL;
+        pDC->MoveTo(l, y);
+        pDC->LineTo(r, y);
+    } 
     pDC->SelectObject(cpenOld);
 }
 
@@ -193,4 +220,20 @@ BOOL CTetrisView::PreCreateWindow(CREATESTRUCT& cs)
                        AfxGetApp()->LoadStandardCursor(IDC_ARROW), 
                        (HBRUSH)::GetStockObject(BLACK_BRUSH));
     return CView::PreCreateWindow(cs);
+}
+
+void CTetrisView::OnGameGrid()
+{
+    m_bGrid = ~m_bGrid;
+    CRect rect(BOARD_X, 
+               BOARD_Y, 
+               BOARD_X + CTetrisDoc::COLS * CELL, 
+               BOARD_Y + CTetrisDoc::ROWS * CELL);
+    this->InvalidateRect(rect, TRUE);
+}
+
+void CTetrisView::OnUpdateGameGrid(CCmdUI* pCmdUI)
+{
+    // pCmdUI->SetCheck(m_bGrid);
+    pCmdUI->SetText(m_bGrid ? "Hide &Grid\tR" : "Show &Grid\tR");
 }

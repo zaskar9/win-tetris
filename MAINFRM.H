@@ -28,7 +28,7 @@ public:
 // Generated message map functions
 protected:
     //{{AFX_MSG(CMainFrame)
-    //}}AFX_MSG
+	//}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

@@ -6,6 +6,9 @@
 #define IDD_ABOUTBOX                    100
 #define IDB_TITLE                       101
 #define IDB_SCORE                       102
+#define ID_HELP_HOWTOPLAY               32768
+#define ID_GAME_GRID                    32769
+#define ID_GAME_NEXTPIECE               32770
 
 // Next default values for new objects
 // 
@@ -13,7 +16,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 
 #define _APS_NEXT_RESOURCE_VALUE        103
-#define _APS_NEXT_COMMAND_VALUE         32768
+#define _APS_NEXT_COMMAND_VALUE         32771
 #define _APS_NEXT_CONTROL_VALUE         101
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

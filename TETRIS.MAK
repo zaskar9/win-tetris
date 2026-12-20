@@ -57,6 +57,8 @@ SBRS = STDAFX.SBR \
 
 
 TETRIS_RCDEP = c:\tetris\res\tetris.ico \
+	c:\tetris\res\title.bmp \
+	c:\tetris\res\score.bmp \
 	c:\tetris\res\tetris.rc2
 
 

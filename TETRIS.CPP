@@ -20,6 +20,7 @@ static char BASED_CODE THIS_FILE[] = __FILE__;
 BEGIN_MESSAGE_MAP(CTetrisApp, CWinApp)
     //{{AFX_MSG_MAP(CTetrisApp)
     ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
+    ON_COMMAND(ID_HELP_HOWTOPLAY, OnHelpHowtoplay)
     //}}AFX_MSG_MAP
     // Standard file based document commands
     ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
@@ -118,3 +119,12 @@ void CTetrisApp::OnAppAbout()
 
 /////////////////////////////////////////////////////////////////////////////
 // CTetrisApp commands
+
+void CTetrisApp::OnHelpHowtoplay()
+{
+    AfxMessageBox("- Arrow keys move the piece.\n"
+                  "- [SPACE] rotates it.\n"
+                  "- [R] toggles the grid.\n"
+                  "- [S] toggles the sound on and off.",
+                  MB_OK | MB_ICONINFORMATION);
+}

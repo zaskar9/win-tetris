@@ -4,11 +4,12 @@
 
 class CTetrisView : public CView
 {
-protected: // GDI objects
+protected: // GDI objects and state
     CBrush  m_abrPieces[7];     
     CBitmap m_bmTitle;
     CBitmap m_bmScore;
-    CFont   m_fnArial28;
+    CFont   m_fnArial28;           
+    BOOL    m_bGrid;
     
 protected: // create from serialization only
     CTetrisView();
@@ -34,14 +35,17 @@ public:
 protected: // drawing helpers
     void DrawCell(CDC* pDC, int col, int row, int nPiece);                            
     void DrawPiece(CDC* pDC, int nPiece, int nRotation, int col, int row);
-    void DrawFrame(CDC* pDC);
+    void DrawFrame(CDC* pDC);                                     
+    void DrawGrid(CDC* pDC);
     void DrawBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y);
     void DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel);
 
 // Generated message map functions
 protected:
     //{{AFX_MSG(CTetrisView)
-    //}}AFX_MSG
+    afx_msg void OnGameGrid();
+	afx_msg void OnUpdateGameGrid(CCmdUI* pCmdUI);
+	//}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

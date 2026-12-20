@@ -25,24 +25,28 @@ Type=0
 HeaderFile=tetris.h
 ImplementationFile=tetris.cpp
 Filter=N
+LastObject=ID_HELP_HOWTOPLAY
 
 [CLS:CTetrisDoc]
 Type=0
 HeaderFile=tetridoc.h
 ImplementationFile=tetridoc.cpp
 Filter=N
+LastObject=ID_HELP_HOWTOPLAY
 
 [CLS:CTetrisView]
 Type=0
 HeaderFile=tetrivw.h
 ImplementationFile=tetrivw.cpp
-Filter=Child Window
+Filter=C
+LastObject=ID_GAME_NEXTPIECE
 
 [CLS:CMainFrame]
 Type=0
 HeaderFile=mainfrm.h
 ImplementationFile=mainfrm.cpp
 Filter=T
+LastObject=ID_GAME_GRID
 
 [CLS:CAboutDlg]
 Type=0
@@ -59,17 +63,21 @@ Control3=-1,static,1342308352
 Control4=IDOK,button,1342373889
 Class=CAboutDlg
 
-[MNU:IDR_MAINFRAME]
-Type=1
-Command1=ID_FILE_NEW
-Command2=ID_APP_EXIT
-Command3=ID_APP_ABOUT
-CommandCount=3
-Class=CTetrisView
-
 [ACL:IDR_MAINFRAME]
 Type=1
 Command1=ID_FILE_NEW
-CommandCount=1
+Command2=ID_GAME_GRID
+CommandCount=2
+Class=CTetrisView
+
+[MNU:IDR_MAINFRAME]
+Type=1
+Command1=ID_FILE_NEW
+Command2=ID_GAME_GRID
+Command3=ID_GAME_NEXTPIECE
+Command4=ID_APP_EXIT
+Command5=ID_HELP_HOWTOPLAY
+Command6=ID_APP_ABOUT
+CommandCount=6
 Class=CTetrisView
 
