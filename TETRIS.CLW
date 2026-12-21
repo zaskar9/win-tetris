@@ -38,8 +38,8 @@ LastObject=ID_HELP_HOWTOPLAY
 Type=0
 HeaderFile=tetrivw.h
 ImplementationFile=tetrivw.cpp
-Filter=C
-LastObject=ID_GAME_NEXTPIECE
+Filter=Child Window
+LastObject=CTetrisView
 
 [CLS:CMainFrame]
 Type=0

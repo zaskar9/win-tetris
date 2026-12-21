@@ -146,5 +146,5 @@ void CTetrisDoc::OnGameNextPiece()
 {
     m_nPiece = m_nPiece % NUM_PIECES + 1;
     m_nRotation = 0;
-    this->UpdateAllViews(NULL);    
+    this->UpdateAllViews(NULL, HINT_PIECE);    
 }

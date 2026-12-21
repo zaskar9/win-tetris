@@ -12,6 +12,7 @@ protected: // create from serialization only
 public:
     enum { COLS = 10, ROWS = 15 };
     enum { NUM_PIECES = 7 };
+    enum { HINT_ALL = 0, HINT_PIECE = 1 };
 protected:
     BYTE m_aBoard[ROWS][COLS];
     int  m_nPiece;
@@ -49,8 +50,8 @@ protected:
 // Generated message map functions
 protected:
     //{{AFX_MSG(CTetrisDoc)
-	afx_msg void OnGameNextPiece();
-	//}}AFX_MSG
+    afx_msg void OnGameNextPiece();
+    //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

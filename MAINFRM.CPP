@@ -36,6 +36,7 @@ CMainFrame::~CMainFrame()
 BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
     cs.style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    // cs.style = WS_OVERLAPPEDWINDOW;
     
     CRect rect(0, 0, CLIENT_CX, CLIENT_CY);
     ::AdjustWindowRect(rect, cs.style, TRUE);
