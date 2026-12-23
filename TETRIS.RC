@@ -58,8 +58,8 @@ BEGIN
     POPUP "&Game"
     BEGIN
         MENUITEM "&New Game\tCtrl+N",           ID_FILE_NEW
+        MENUITEM "&Pause\tP",                   ID_GAME_PAUSE
         MENUITEM "&Grid\tR",                    ID_GAME_GRID
-        MENUITEM "Next &Piece",                 ID_GAME_NEXTPIECE
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                       ID_APP_EXIT
     END
@@ -80,6 +80,7 @@ END
 IDR_MAINFRAME ACCELERATORS PRELOAD MOVEABLE PURE 
 BEGIN
     "N",            ID_FILE_NEW,            VIRTKEY,CONTROL, NOINVERT
+    "P",            ID_GAME_PAUSE,          VIRTKEY,NOINVERT
     "R",            ID_GAME_GRID,           VIRTKEY,NOINVERT
 END
 
@@ -108,6 +109,7 @@ END
 
 IDB_TITLE               BITMAP  DISCARDABLE     "RES\\TITLE.BMP"
 IDB_SCORE               BITMAP  DISCARDABLE     "RES\\SCORE.BMP"
+IDB_GAMEOVER            BITMAP  DISCARDABLE     "RES\\GAMEOVER.BMP"
 
 //////////////////////////////////////////////////////////////////////////////
 //

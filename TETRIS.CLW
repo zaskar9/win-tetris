@@ -2,7 +2,7 @@
 
 [General Info]
 Version=1
-LastClass=CTetrisView
+LastClass=CTetrisApp
 LastTemplate=CDialog
 NewFileInclude1=#include "stdafx.h"
 NewFileInclude2=#include "tetris.h"
@@ -38,15 +38,15 @@ LastObject=ID_HELP_HOWTOPLAY
 Type=0
 HeaderFile=tetrivw.h
 ImplementationFile=tetrivw.cpp
-Filter=Child Window
-LastObject=CTetrisView
+Filter=C
+LastObject=ID_APP_ABOUT
 
 [CLS:CMainFrame]
 Type=0
 HeaderFile=mainfrm.h
 ImplementationFile=mainfrm.cpp
 Filter=T
-LastObject=ID_GAME_GRID
+LastObject=ID_APP_ABOUT
 
 [CLS:CAboutDlg]
 Type=0
@@ -63,21 +63,22 @@ Control3=-1,static,1342308352
 Control4=IDOK,button,1342373889
 Class=CAboutDlg
 
-[ACL:IDR_MAINFRAME]
-Type=1
-Command1=ID_FILE_NEW
-Command2=ID_GAME_GRID
-CommandCount=2
-Class=CTetrisView
-
 [MNU:IDR_MAINFRAME]
 Type=1
 Command1=ID_FILE_NEW
-Command2=ID_GAME_GRID
-Command3=ID_GAME_NEXTPIECE
+Command2=ID_GAME_PAUSE
+Command3=ID_GAME_GRID
 Command4=ID_APP_EXIT
 Command5=ID_HELP_HOWTOPLAY
 Command6=ID_APP_ABOUT
 CommandCount=6
+Class=CTetrisView
+
+[ACL:IDR_MAINFRAME]
+Type=1
+Command1=ID_FILE_NEW
+Command2=ID_GAME_PAUSE
+Command3=ID_GAME_GRID
+CommandCount=3
 Class=CTetrisView
 

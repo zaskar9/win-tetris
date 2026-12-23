@@ -17,6 +17,8 @@
 #define SCORE_Y     BOARD_Y
 #define CLIENT_CX   (SCORE_X + 200 + 40)        // size of the client area
 #define CLIENT_CY   (BOARD_Y + 15 * CELL + 40)  // the board is 15 cells high
+#define GAMEOVER_X  SCORE_X                     // top left corner of 'game over'
+#define GAMEOVER_Y  SCORE_Y + 175
 
 /////////////////////////////////////////////////////////////////////////////
 // CTetrisApp:
@@ -35,8 +37,8 @@ public:
 
     //{{AFX_MSG(CTetrisApp)
     afx_msg void OnAppAbout();
-	afx_msg void OnHelpHowtoplay();
-	//}}AFX_MSG
+    afx_msg void OnHelpHowtoplay();
+    //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

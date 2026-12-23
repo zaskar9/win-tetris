@@ -3,7 +3,6 @@
 
 #include "stdafx.h"
 #include "tetris.h"        
-#include <stdlib.h>
 
 #include "tetridoc.h"
 #include "tetrivw.h"
@@ -37,6 +36,11 @@ BEGIN_MESSAGE_MAP(CTetrisView, CView)
     //{{AFX_MSG_MAP(CTetrisView)
     ON_COMMAND(ID_GAME_GRID, OnGameGrid)
     ON_UPDATE_COMMAND_UI(ID_GAME_GRID, OnUpdateGameGrid)
+    ON_WM_KEYDOWN()
+    ON_WM_TIMER()
+    ON_COMMAND(ID_GAME_PAUSE, OnGamePause)
+    ON_UPDATE_COMMAND_UI(ID_GAME_PAUSE, OnUpdateGamePause)
+    ON_WM_KILLFOCUS()
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -51,10 +55,12 @@ CTetrisView::CTetrisView()
     }                
     m_bmTitle.LoadBitmap(IDB_TITLE);
     m_bmScore.LoadBitmap(IDB_SCORE);
+    m_bmGameOver.LoadBitmap(IDB_GAMEOVER);
     m_fnArial28.CreateFont(-28, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
                            ANSI_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
                            PROOF_QUALITY, VARIABLE_PITCH | FF_SWISS, "Arial");
     m_bGrid = FALSE;   
+    m_bPaused = FALSE;
     m_rcPiece.SetRectEmpty();                    
 }
 
@@ -65,10 +71,26 @@ CTetrisView::~CTetrisView()
 BOOL CTetrisView::PreCreateWindow(CREATESTRUCT& cs)
 {                                  
     cs.style &= ~WS_BORDER;
-    cs.lpszClass = AfxRegisterWndClass(0, // CS_HREDRAW | CS_VREDRAW, 
+    cs.lpszClass = AfxRegisterWndClass(0,
                        AfxGetApp()->LoadStandardCursor(IDC_ARROW), 
                        (HBRUSH)::GetStockObject(BLACK_BRUSH));
     return CView::PreCreateWindow(cs);
+}
+
+void CTetrisView::OnInitialUpdate()
+{
+    CView::OnInitialUpdate();
+    
+    CTetrisDoc* pDoc = GetDocument();
+    m_bGrid = FALSE;
+    m_bPaused = FALSE;
+    m_nInterval = pDoc->GetDropInterval();
+    if (!SetTimer(ID_TIMER_DROP, m_nInterval, NULL))
+    {
+        AfxMessageBox("Windows has no timer left for Tetris."
+                      "Close another program and try again.",
+                      MB_OK | MB_ICONSTOP);
+    }
 }
 
 void CTetrisView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
@@ -76,47 +98,25 @@ void CTetrisView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
     switch (lHint)
     {
         case CTetrisDoc::HINT_PIECE: 
-                InvalidateRect(m_rcPiece, FALSE); 
-                // InvalidateLogical(m_rcPiece, FALSE);
-                m_rcPiece = PieceRect();
-                InvalidateRect(m_rcPiece, FALSE);
-                // InvalidateLogical(m_rcPiece, FALSE);
-                break;
+            InvalidateRect(m_rcPiece, FALSE); 
+            m_rcPiece = PieceRect();
+            InvalidateRect(m_rcPiece, FALSE);
+            break;
+        case CTetrisDoc::HINT_BOARD:
+            InvalidateRect(BoardRect(), FALSE);
+            for (int i; i < 3; i++)
+            {
+                InvalidateRect(NumberRect(i), FALSE);
+            }
+            InvalidateRect(BitmapRect(&m_bmGameOver, GAMEOVER_X, GAMEOVER_Y), FALSE);
+            m_rcPiece = PieceRect();
+            break;
         default:
-                m_rcPiece = PieceRect();
-                Invalidate();
+            m_rcPiece = PieceRect();
+            Invalidate();
     }
 }
  
-/*
-void CTetrisView::OnPrepareDC(CDC* pDC, CPrintInfo* pInfo)
-{
-    CView::OnPrepareDC(pDC, pInfo);
-    
-    CRect rect;
-    GetClientRect(rect);  
-    // Check if minimized.
-    if (rect.IsRectEmpty())
-    {
-        return;
-    }
-    pDC->SetMapMode(MM_ANISOTROPIC);
-    pDC->SetWindowExt(CLIENT_CX, CLIENT_CY);
-    pDC->SetViewportExt(rect.Width(), rect.Height());
-}
-*/
-
-/* 
-void CTetrisView::InvalidateLogical(CRect rect, BOOL bErase)
-{
-    CClientDC dc(this);
-    OnPrepareDC(&dc);
-    dc.LPtoDP(rect);
-    rect.InflateRect(1, 1);
-    InvalidateRect(rect, bErase);
-}
-*/
-
 /////////////////////////////////////////////////////////////////////////////
 // CTetrisView drawing
 
@@ -124,16 +124,15 @@ void CTetrisView::OnDraw(CDC* pDC)
 {
     CTetrisDoc* pDoc = GetDocument();
     
-    CRect rect;
-    pDC->GetClipBox(rect);
-    CBrush brush(RGB(rand() % 256, rand() % 256, rand() % 256));
-    pDC->FillRect(rect, &brush);
-    
     DrawBitmap(pDC, &m_bmTitle, (CLIENT_CX - 360) / 2, 10);
     DrawBitmap(pDC, &m_bmScore, SCORE_X, SCORE_Y);
-    DrawScore(pDC, 0, 0, 1);
+    DrawScore(pDC, pDoc->GetLines(), pDoc->GetPoints(), pDoc->GetLevel());
     DrawFrame(pDC);
     DrawBoard(pDC);
+    if (pDoc->IsGameOver())
+    {
+        DrawBitmap(pDC, &m_bmGameOver, GAMEOVER_X, GAMEOVER_Y);
+    }
 }                             
 
 void CTetrisView::DrawCell(CDC* pDC, int col, int row, int nPiece)
@@ -206,19 +205,27 @@ void CTetrisView::DrawBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y)
 
 void CTetrisView::DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel)
 {
+    if (!pDC->RectVisible(BitmapRect(&m_bmScore, SCORE_X, SCORE_Y)))
+    {
+        return;
+    }    
     CFont* pfnOld = pDC->SelectObject(&m_fnArial28);
-    pDC->SetBkMode(TRANSPARENT);                   
+    pDC->SetBkColor(RGB(255, 255, 0));
     pDC->SetTextColor(RGB(0, 0, 0));
     pDC->SetTextAlign(TA_RIGHT | TA_TOP);
-    char szNum[16];
+    char sz[16];
+    int  an[3];
+    an[0] = nLines;
+    an[1] = nPoints;
+    an[2] = nLevel;
     int x = SCORE_X + 200 - 8;
-    int y = SCORE_Y + 8;            
-    wsprintf(szNum, "%d", nLines);
-    pDC->TextOut(x, y, szNum, lstrlen(szNum));
-    wsprintf(szNum, "%d", nPoints);
-    pDC->TextOut(x, y += 50, szNum, lstrlen(szNum));
-    wsprintf(szNum, "%d", nLevel);
-    pDC->TextOut(x, y += 50, szNum, lstrlen(szNum));
+    int y = SCORE_Y + 8;
+    for (int i = 0; i < 3; i++)
+    {
+        wsprintf(sz, "%d", an[i]);
+        pDC->ExtTextOut(x, SCORE_Y + 8 + 50 * i, ETO_OPAQUE, NumberRect(i), sz, lstrlen(sz), NULL);
+        y += 50;
+    }
     pDC->SelectObject(pfnOld);
 }                                        
 
@@ -232,7 +239,6 @@ void CTetrisView::DrawBoard(CDC* pDC)
     
     CTetrisDoc* pDoc = GetDocument();
     
-    /*
     // Create a device context and bitmap that are compatible with
     // the current screen; select the current and save the old bitmap.
     CDC mdc;
@@ -250,12 +256,11 @@ void CTetrisView::DrawBoard(CDC* pDC)
 
     // Fill the board rectangle with a black background.
     mdc.PatBlt(rect.left, rect.top, rect.Width(), rect.Height(), BLACKNESS);    
-    */
+
     // Draw the grid, if active.
     if (m_bGrid)
     {
-        DrawGrid(pDC);
-        // DrawGrid(&mdc);
+        DrawGrid(&mdc);
     }                           
     
     // Draw the cells of the board.
@@ -266,8 +271,7 @@ void CTetrisView::DrawBoard(CDC* pDC)
             BYTE piece = pDoc->GetCell(row, col);
             if (piece != 0) 
             { 
-                DrawCell(pDC, col, row, piece);
-                // DrawCell(&mdc, col, row, piece);
+                DrawCell(&mdc, col, row, piece);
             }
         }
     }                              
@@ -277,16 +281,14 @@ void CTetrisView::DrawBoard(CDC* pDC)
     pDoc->GetPieceCells(cells);
     for (int i = 0; i < 4; i++)
     {   
-        DrawCell(pDC, cells[i].x, cells[i].y, pDoc->GetPiece());
-        // DrawCell(&mdc, cells[i].x, cells[i].y, pDoc->GetPiece());
+        DrawCell(&mdc, cells[i].x, cells[i].y, pDoc->GetPiece());
     }
-    /*
+    
     // Copy buffered bitmap.    
     pDC->BitBlt(rect.left, rect.top, rect.Width(), rect.Height(), &mdc, rect.left, rect.top, SRCCOPY);
     
     // Restore the saved old bitmap.
     mdc.SelectObject(bmOld);
-    */
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -329,6 +331,12 @@ CRect CTetrisView::BitmapRect(CBitmap* pBitmap, int x, int y)
         return CRect(0, 0, 0, 0);
     }
     return CRect(x, y, x + bm.bmWidth, y + bm.bmHeight);
+}                    
+
+CRect CTetrisView::NumberRect(int i) const
+{
+    return CRect(SCORE_X +  96, SCORE_Y +  4 + 50 * i,
+                 SCORE_X + 196, SCORE_Y + 46 + 50 * i);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -360,11 +368,89 @@ void CTetrisView::OnGameGrid()
 {
     m_bGrid = !m_bGrid;
     InvalidateRect(BoardRect(), FALSE);
-    // InvalidateLogical(BoardRect(), FALSE);
 }
 
 void CTetrisView::OnUpdateGameGrid(CCmdUI* pCmdUI)
 {
-    // pCmdUI->SetCheck(m_bGrid);
     pCmdUI->SetText(m_bGrid ? "Hide &Grid\tR" : "Show &Grid\tR");
+}
+
+void CTetrisView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
+{
+    if (m_bPaused)
+    {
+        CView::OnKeyDown(nChar, nRepCnt, nFlags);
+        return;
+    }
+    CTetrisDoc* pDoc = GetDocument();
+    switch (nChar)
+    {
+        case VK_LEFT:  
+            pDoc->Move(-1, 0);
+            break;
+        case VK_RIGHT: 
+            pDoc->Move(1, 0);
+            break;            
+        case VK_DOWN:
+            pDoc->Move(0, 1);
+            break;
+        case VK_SPACE: 
+            pDoc->Rotate(); 
+            break;
+        default:
+            CView::OnKeyDown(nChar, nRepCnt, nFlags);
+    }
+}
+
+void CTetrisView::OnTimer(UINT nIDEvent)
+{
+    if (nIDEvent == ID_TIMER_DROP)
+    {
+        CTetrisDoc* pDoc = GetDocument();
+        if (m_bPaused)
+        {
+           return;
+        }
+        pDoc->Drop();
+        if (pDoc->IsGameOver())
+        {
+            KillTimer(ID_TIMER_DROP);
+        }
+        else if (m_nInterval != pDoc->GetDropInterval())
+        {
+            m_nInterval = pDoc->GetDropInterval();
+            // No result check as timer replaces the old one
+            SetTimer(ID_TIMER_DROP, m_nInterval, NULL);
+        }   
+    }
+    else
+    {
+        CView::OnTimer(nIDEvent);
+    }
+}
+
+void CTetrisView::OnGamePause()
+{
+    CTetrisDoc* pDoc = GetDocument();
+    if (pDoc->IsGameOver())
+    {
+        return;
+    }
+    m_bPaused = !m_bPaused;
+}
+
+void CTetrisView::OnUpdateGamePause(CCmdUI* pCmdUI)
+{
+    CTetrisDoc* pDoc = GetDocument();
+    pCmdUI->Enable(!pDoc->IsGameOver());
+    pCmdUI->SetCheck(m_bPaused);    
+}
+
+void CTetrisView::OnKillFocus(CWnd* pNewWnd)
+{
+    CView::OnKillFocus(pNewWnd);
+    if (!m_bPaused)
+    {
+        OnGamePause();
+    }
 }

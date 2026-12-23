@@ -31,27 +31,6 @@ static const char* aszShapes[CTetrisDoc::NUM_PIECES][4] =
 static const int anPoints[CTetrisDoc::NUM_PIECES] =
     { 10, 15, 15, 17, 12, 13, 13 };
 
-// A test position, until the game can play: '.' is empty, '1' to '7'
-// is a cell of that piece.
-static const char* aszTestBoard[CTetrisDoc::ROWS] =
-{
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "..........",
-    "4.........",
-    "4...5...11",
-    "4..555.211",
-    "466.33227."
-};
-
 /////////////////////////////////////////////////////////////////////////////
 // CTetrisDoc
 
@@ -59,7 +38,6 @@ IMPLEMENT_DYNCREATE(CTetrisDoc, CDocument)
 
 BEGIN_MESSAGE_MAP(CTetrisDoc, CDocument)
     //{{AFX_MSG_MAP(CTetrisDoc)
-    ON_COMMAND(ID_GAME_NEXTPIECE, OnGameNextPiece)
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -78,23 +56,23 @@ BOOL CTetrisDoc::OnNewDocument()
 {
     if (!CDocument::OnNewDocument())
         return FALSE;               
-    
+
+    // Empty the board    
     for (int row = 0; row < ROWS; row++) 
     {
         for (int col = 0; col < COLS; col++) 
         {
-            char c = aszTestBoard[row][col];
-            m_aBoard[row][col] = (BYTE)(c == '.' ? 0 : c - '0');
+            m_aBoard[row][col] = 0;
         }
-    }                
-    m_nPiece = rand() % NUM_PIECES + 1;
-    m_nRotation = 0;
-    m_xPos = 4;
-    m_yPos = 2;
+    }
+    // Reset the game statistics
     m_nLines = 0;
     m_nPoints = 0;
     m_nLevel = 1;
-    
+    m_bGameOver = FALSE;    
+    // Chose the first piece at random
+    NewPiece();                       
+
     return TRUE;
 }
 
@@ -132,19 +110,152 @@ void CTetrisDoc::Dump(CDumpContext& dc) const
 // CTetrisDoc commands
 
 void CTetrisDoc::GetPieceCells(CPoint aCells[4]) const
+{                          
+    GetCells(m_nRotation, m_xPos, m_yPos, aCells);
+}
+
+void CTetrisDoc::NewPiece()
 {
-    const char* psz = aszShapes[m_nPiece - 1][m_nRotation];
+    m_nPiece = rand() % NUM_PIECES + 1;
+    m_nRotation = 0;
+    m_xPos = 4;
+    m_yPos = 0;
+    if (!Fits(m_nRotation, m_xPos, m_yPos))
+    {
+        m_bGameOver = TRUE;
+    }
+}             
+
+void CTetrisDoc::GetCells(int nRotation, int xPos, int yPos, CPoint aCells[4]) const
+{
+    const char* psz = aszShapes[m_nPiece - 1][nRotation];
     for (int i = 0; i < 4; i++)
     {   
-        int dx = psz[2 * i] - '1';
-        int dy = psz[2 * i + 1] - '1';
-        aCells[i] = CPoint(m_xPos + dx, m_yPos + dy);
+        aCells[i].x = xPos + psz[2 * i] - '1';
+        aCells[i].y = yPos + psz[2 * i + 1] - '1';
     }
 }
 
-void CTetrisDoc::OnGameNextPiece()
+BOOL CTetrisDoc::Fits(int nRotation, int xPos, int yPos) const
 {
-    m_nPiece = m_nPiece % NUM_PIECES + 1;
-    m_nRotation = 0;
-    this->UpdateAllViews(NULL, HINT_PIECE);    
+    CPoint aCells[4];
+    GetCells(nRotation, xPos, yPos, aCells);
+    for (int i = 0; i < 4; i++)
+    {   
+        int row = aCells[i].y;
+        int col = aCells[i].x;
+        if (col < 0 || col >= COLS || row >= ROWS || m_aBoard[row][col] != 0)
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
 }
+
+void CTetrisDoc::Move(int dx, int dy)
+{
+    if (!m_bGameOver && Fits(m_nRotation, m_xPos + dx, m_yPos + dy))
+    {
+        m_xPos += dx;
+        m_yPos += dy;
+        UpdateAllViews(NULL, HINT_PIECE);
+    }
+}
+
+void CTetrisDoc::Drop()
+{
+    if (m_bGameOver)
+    {
+        return;
+    }
+    if (Fits(m_nRotation, m_xPos, m_yPos + 1))
+    {
+        m_yPos++;
+        UpdateAllViews(NULL, HINT_PIECE);
+    }
+    else
+    {
+        PlacePiece();
+        int nLines = RemoveLines();
+        m_nLines += nLines;
+        m_nPoints += 100 * nLines * m_nLevel + anPoints[m_nPiece - 1];
+        int nLevel = 1 + m_nLines / 10;
+        m_nLevel = nLevel < MAX_LEVEL ? nLevel : MAX_LEVEL;
+        if (IsTopRowTaken())
+        {
+            m_bGameOver = TRUE;
+        }
+        else
+        {
+            NewPiece();
+        }
+        UpdateAllViews(NULL, HINT_BOARD);
+    }
+}
+
+void CTetrisDoc::Rotate()
+{
+    int nRotation = (m_nRotation + 1) % 4;
+    if (!m_bGameOver && Fits(nRotation, m_xPos, m_yPos))
+    {
+        m_nRotation = nRotation;
+        UpdateAllViews(NULL, HINT_PIECE);
+    }
+}
+
+void CTetrisDoc::PlacePiece()
+{
+    CPoint aCells[4];
+    GetPieceCells(aCells);
+    for (int i = 0; i < 4; i++)
+    {
+        m_aBoard[aCells[i].y][aCells[i].x] = m_nPiece;
+    }
+}
+                                                      
+int CTetrisDoc::RemoveLines()
+{                            
+    int count = 0;
+    for (int row = 0; row < ROWS; row++)
+    {
+        BOOL complete = TRUE;
+        for (int col = 0; col < COLS; col++)
+        {
+            complete &= (m_aBoard[row][col] != 0);
+        }
+        if (complete)
+        {
+            count++;
+            for (int up = row; up > 0; up--)
+            {
+                for (int col = 0; col < COLS; col++)
+                {
+                    m_aBoard[up][col] = m_aBoard[up - 1][col];
+                }
+            }
+            for (int col = 0; col < COLS; col++)
+            {
+                m_aBoard[0][col] = 0;
+            }    
+        }
+    }
+    return count;
+}                                           
+
+BOOL CTetrisDoc::IsTopRowTaken() const
+{
+    for (int col = 0; col < COLS; col++)
+    {
+        if (m_aBoard[0][col] != 0)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+UINT CTetrisDoc::GetDropInterval() const
+{
+    return (12 - m_nLevel) * 55;
+}
+          

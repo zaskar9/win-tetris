@@ -12,13 +12,15 @@ protected: // create from serialization only
 public:
     enum { COLS = 10, ROWS = 15 };
     enum { NUM_PIECES = 7 };
-    enum { HINT_ALL = 0, HINT_PIECE = 1 };
+    enum { HINT_ALL = 0, HINT_PIECE = 1, HINT_BOARD = 2 };
+    enum { MAX_LEVEL = 10 };
 protected:
-    BYTE m_aBoard[ROWS][COLS];
-    int  m_nPiece;
-    int  m_nRotation;
-    int  m_xPos, m_yPos;
-    int  m_nLines, m_nPoints, m_nLevel;
+    BYTE m_aBoard[ROWS][COLS];            // game board stores piece numbers
+    int  m_nPiece;                        // current piece type
+    int  m_nRotation;                     // current piece rotation
+    int  m_xPos, m_yPos;                  // current piece position
+    int  m_nLines, m_nPoints, m_nLevel;   // game stats
+    BOOL m_bGameOver;                     // game over flag
 
 // Operations
 public:
@@ -33,8 +35,21 @@ public:
       { return m_nLines; }
     int GetPoints() const
       { return m_nPoints; }
-    int  GetLevel() const
+    int GetLevel() const
       { return m_nLevel; }
+    BOOL IsGameOver() const
+      { return m_bGameOver; }        
+    void Move(int dx, int dy);
+    void Rotate();  
+    void Drop();     
+    UINT GetDropInterval() const;
+protected:
+    void NewPiece();
+    void GetCells(int nRotation, int xPos, int yPos, CPoint aCells[4]) const;
+    BOOL Fits(int nRotation, int xPos, int yPos) const;
+    void PlacePiece();
+    int RemoveLines();
+    BOOL IsTopRowTaken() const; 
 
 // Implementation
 public:
@@ -50,7 +65,6 @@ protected:
 // Generated message map functions
 protected:
     //{{AFX_MSG(CTetrisDoc)
-    afx_msg void OnGameNextPiece();
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };

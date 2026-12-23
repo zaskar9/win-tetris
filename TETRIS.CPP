@@ -122,9 +122,10 @@ void CTetrisApp::OnAppAbout()
 
 void CTetrisApp::OnHelpHowtoplay()
 {
-    AfxMessageBox("- Arrow keys move the piece.\n"
-                  "- [SPACE] rotates it.\n"
-                  "- [R] toggles the grid.\n"
-                  "- [S] toggles the sound on and off.",
+    AfxMessageBox("- LEFT, RIGHT, and DOWN arrow keys move the piece.\n"
+                  "- SPACE\trotates the piece.\n"
+                  "- P\tpauses the game.\n"
+                  "- R\ttoggles the grid.\n"
+                  "- S\ttoggles the sound on and off.",
                   MB_OK | MB_ICONINFORMATION);
 }
