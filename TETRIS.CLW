@@ -2,23 +2,25 @@
 
 [General Info]
 Version=1
-LastClass=CTetrisApp
+LastClass=CAboutDlg
 LastTemplate=CDialog
 NewFileInclude1=#include "stdafx.h"
 NewFileInclude2=#include "tetris.h"
 VbxHeaderFile=tetris.h
 VbxImplementationFile=tetris.cpp
 
-ClassCount=5
+ClassCount=6
 Class1=CTetrisApp
 Class2=CTetrisDoc
 Class3=CTetrisView
 Class4=CMainFrame
 Class5=CAboutDlg
 
-ResourceCount=2
-Resource1=IDD_ABOUTBOX
-Resource2=IDR_MAINFRAME
+ResourceCount=3
+Resource1=IDR_MAINFRAME
+Resource2=IDD_ABOUTBOX
+Class6=CSplashDlg
+Resource3=IDD_SPLASH
 
 [CLS:CTetrisApp]
 Type=0
@@ -53,15 +55,7 @@ Type=0
 HeaderFile=tetris.cpp
 ImplementationFile=tetris.cpp
 Filter=D
-
-[DLG:IDD_ABOUTBOX]
-Type=1
-ControlCount=4
-Control1=-1,static,1342177283
-Control2=-1,static,1342308352
-Control3=-1,static,1342308352
-Control4=IDOK,button,1342373889
-Class=CAboutDlg
+LastObject=CAboutDlg
 
 [MNU:IDR_MAINFRAME]
 Type=1
@@ -81,4 +75,25 @@ Command2=ID_GAME_PAUSE
 Command3=ID_GAME_GRID
 CommandCount=3
 Class=CTetrisView
+
+[DLG:IDD_ABOUTBOX]
+Type=1
+ControlCount=4
+Control1=IDOK,button,1342373889
+Control2=IDC_PICTURE,static,1342177287
+Control3=IDC_STATIC,static,1342308352
+Control4=IDC_STATIC,static,1342308352
+Class=CAboutDlg
+
+[CLS:CSplashDlg]
+Type=0
+HeaderFile=splash.h
+ImplementationFile=splash.cpp
+Filter=D
+LastObject=CSplashDlg
+
+[DLG:IDD_SPLASH]
+Type=1
+ControlCount=0
+Class=CSplashDlg
 

@@ -53,12 +53,15 @@ SBRS = STDAFX.SBR \
 		TETRIS.SBR \
 		MAINFRM.SBR \
 		TETRIDOC.SBR \
-		TETRIVW.SBR
+		TETRIVW.SBR \
+		SPLASH.SBR
 
 
 TETRIS_RCDEP = c:\tetris\res\tetris.ico \
 	c:\tetris\res\title.bmp \
 	c:\tetris\res\score.bmp \
+	c:\tetris\res\gameover.bmp \
+	c:\tetris\res\copy.bmp \
 	c:\tetris\res\tetris.rc2
 
 
@@ -88,6 +91,11 @@ TETRIVW_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetrivw.h
 
 
+SPLASH_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\splash.h
+
+
 all:	$(PROJ).EXE $(PROJ).BSC
 
 TETRIS.RES:	TETRIS.RC $(TETRIS_RCDEP)
@@ -108,16 +116,20 @@ TETRIDOC.OBJ:	TETRIDOC.CPP $(TETRIDOC_DEP)
 TETRIVW.OBJ:	TETRIVW.CPP $(TETRIVW_DEP)
 	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c TETRIVW.CPP
 
+SPLASH.OBJ:	SPLASH.CPP $(SPLASH_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c SPLASH.CPP
+
 
 $(PROJ).EXE::	TETRIS.RES
 
-$(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ $(OBJS_EXT) $(DEFFILE)
+$(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ SPLASH.OBJ $(OBJS_EXT) $(DEFFILE)
 	echo >NUL @<<$(PROJ).CRF
 STDAFX.OBJ +
 TETRIS.OBJ +
 MAINFRM.OBJ +
 TETRIDOC.OBJ +
 TETRIVW.OBJ +
+SPLASH.OBJ +
 $(OBJS_EXT)
 $(PROJ).EXE
 $(MAPFILE)

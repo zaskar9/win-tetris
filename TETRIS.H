@@ -32,6 +32,7 @@ public:
 
 // Overrides
     virtual BOOL InitInstance();
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 // Implementation
 

@@ -2,12 +2,14 @@
 //
 
 #include "stdafx.h"
-#include "tetris.h"       
-#include <stdlib.h>
-
+#include "tetris.h"
+       
 #include "mainfrm.h"
 #include "tetridoc.h"
 #include "tetrivw.h"
+#include "splash.h"
+
+#include <stdlib.h>
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -62,11 +64,35 @@ BOOL CTetrisApp::InitInstance()
     // create a new (empty) document
     OnFileNew();
 
+    // show the splash screen
+    CSplashDlg::Show(m_pMainWnd);
+
     if (m_lpCmdLine[0] != '\0')
     {
-    }
+    }                         
 
     return TRUE;
+}                    
+
+BOOL CTetrisApp::PreTranslateMessage(MSG* pMsg)
+{
+    switch (pMsg->message)
+    {
+        case WM_KEYDOWN:
+        case WM_SYSKEYDOWN:
+        case WM_LBUTTONDOWN:
+        case WM_RBUTTONDOWN:
+        case WM_NCLBUTTONDOWN:
+        case WM_NCRBUTTONDOWN:
+            if (CSplashDlg::IsShown())
+            {
+                CSplashDlg::Hide();
+                // swallow the message
+                return TRUE;
+            }
+        default:
+            return CWinApp::PreTranslateMessage(pMsg);
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -83,16 +109,21 @@ public:
     //}}AFX_DATA
 
 // Implementation
-protected:
+protected:                                     
+    CBitmap m_bmCopyright;
+    CRect   m_rcPicture;
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
     //{{AFX_MSG(CAboutDlg)
-        // No message handlers
+    virtual BOOL OnInitDialog();
+    afx_msg void OnPaint();
+    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 
 CAboutDlg::CAboutDlg() : CDialog(CAboutDlg::IDD)
 {
+    m_bmCopyright.LoadBitmap(IDB_COPYRIGHT);
     //{{AFX_DATA_INIT(CAboutDlg)
     //}}AFX_DATA_INIT
 }
@@ -106,7 +137,8 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
     //{{AFX_MSG_MAP(CAboutDlg)
-        // No message handlers
+    ON_WM_PAINT()
+    ON_WM_LBUTTONDOWN()
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -128,4 +160,46 @@ void CTetrisApp::OnHelpHowtoplay()
                   "- R\ttoggles the grid.\n"
                   "- S\ttoggles the sound on and off.",
                   MB_OK | MB_ICONINFORMATION);
+}
+
+BOOL CAboutDlg::OnInitDialog()
+{
+    CDialog::OnInitDialog();
+                        
+    CWnd* pFrame = GetDlgItem(IDC_PICTURE);                    
+    pFrame->GetWindowRect(&m_rcPicture);
+    ScreenToClient(&m_rcPicture);
+    pFrame->ShowWindow(SW_HIDE);
+    
+    return TRUE;  // return TRUE  unless you set the focus to a control
+}
+
+void CAboutDlg::OnPaint()
+{
+    CPaintDC dc(this); // device context for painting
+    
+    BITMAP bm;
+    m_bmCopyright.GetObject(sizeof(bm), &bm);
+    int x = m_rcPicture.left + (m_rcPicture.Width()  - bm.bmWidth)  / 2;
+    int y = m_rcPicture.top  + (m_rcPicture.Height() - bm.bmHeight) / 2;
+    
+    CDC mdc;
+    mdc.CreateCompatibleDC(&dc);
+    CBitmap* pbmOld = mdc.SelectObject(&m_bmCopyright);
+    dc.BitBlt(x, y, bm.bmWidth, bm.bmHeight, &mdc, 0, 0, SRCCOPY);
+    mdc.SelectObject(pbmOld);        
+    
+    // Do not call CDialog::OnPaint() for painting messages
+}
+
+void CAboutDlg::OnLButtonDown(UINT nFlags, CPoint point)
+{
+    if (m_rcPicture.PtInRect(point))
+    {
+        EndDialog(IDOK);
+    }
+    else
+    {
+        CDialog::OnLButtonDown(nFlags, point);
+    }
 }

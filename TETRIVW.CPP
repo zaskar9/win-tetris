@@ -6,6 +6,7 @@
 
 #include "tetridoc.h"
 #include "tetrivw.h"
+#include "splash.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -407,7 +408,7 @@ void CTetrisView::OnTimer(UINT nIDEvent)
     if (nIDEvent == ID_TIMER_DROP)
     {
         CTetrisDoc* pDoc = GetDocument();
-        if (m_bPaused)
+        if (m_bPaused || CSplashDlg::IsShown())
         {
            return;
         }
@@ -449,7 +450,7 @@ void CTetrisView::OnUpdateGamePause(CCmdUI* pCmdUI)
 void CTetrisView::OnKillFocus(CWnd* pNewWnd)
 {
     CView::OnKillFocus(pNewWnd);
-    if (!m_bPaused)
+    if (!m_bPaused && !CSplashDlg::IsShown())
     {
         OnGamePause();
     }
