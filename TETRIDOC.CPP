@@ -46,6 +46,7 @@ END_MESSAGE_MAP()
 
 CTetrisDoc::CTetrisDoc()
 {
+    m_nStartLevel = 1;
 }
 
 CTetrisDoc::~CTetrisDoc()
@@ -68,7 +69,7 @@ BOOL CTetrisDoc::OnNewDocument()
     // Reset the game statistics
     m_nLines = 0;
     m_nPoints = 0;
-    m_nLevel = 1;
+    m_nLevel = m_nStartLevel;
     m_bGameOver = FALSE;    
     // Chose the first piece at random
     NewPiece();                       
@@ -179,7 +180,7 @@ void CTetrisDoc::Drop()
         int nLines = RemoveLines();
         m_nLines += nLines;
         m_nPoints += 100 * nLines * m_nLevel + anPoints[m_nPiece - 1];
-        int nLevel = 1 + m_nLines / 10;
+        int nLevel = m_nStartLevel + m_nLines / 10;
         m_nLevel = nLevel < MAX_LEVEL ? nLevel : MAX_LEVEL;
         if (IsTopRowTaken())
         {

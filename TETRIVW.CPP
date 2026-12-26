@@ -7,6 +7,9 @@
 #include "tetridoc.h"
 #include "tetrivw.h"
 #include "splash.h"
+#include "options.h"
+#include "namedlg.h"        
+#include "hiscore.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -42,6 +45,7 @@ BEGIN_MESSAGE_MAP(CTetrisView, CView)
     ON_COMMAND(ID_GAME_PAUSE, OnGamePause)
     ON_UPDATE_COMMAND_UI(ID_GAME_PAUSE, OnUpdateGamePause)
     ON_WM_KILLFOCUS()
+    ON_COMMAND(ID_GAME_OPTIONS, OnGameOptions)
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -62,7 +66,10 @@ CTetrisView::CTetrisView()
                            PROOF_QUALITY, VARIABLE_PITCH | FF_SWISS, "Arial");
     m_bGrid = FALSE;   
     m_bPaused = FALSE;
-    m_rcPiece.SetRectEmpty();                    
+    m_bAutoPause = TRUE;
+    m_rcPiece.SetRectEmpty();
+    m_crBoard = RGB(0, 0, 0);
+    m_brBoard.CreateSolidBrush(m_crBoard);
 }
 
 CTetrisView::~CTetrisView()
@@ -104,14 +111,16 @@ void CTetrisView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
             InvalidateRect(m_rcPiece, FALSE);
             break;
         case CTetrisDoc::HINT_BOARD:
+        {
             InvalidateRect(BoardRect(), FALSE);
-            for (int i; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
                 InvalidateRect(NumberRect(i), FALSE);
             }
             InvalidateRect(BitmapRect(&m_bmGameOver, GAMEOVER_X, GAMEOVER_Y), FALSE);
             m_rcPiece = PieceRect();
             break;
+        }
         default:
             m_rcPiece = PieceRect();
             Invalidate();
@@ -204,7 +213,7 @@ void CTetrisView::DrawBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y)
     mdc.SelectObject(pbmOld);        
 }              
 
-void CTetrisView::DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel)
+void CTetrisView::DrawScore(CDC* pDC, int nLines, long nPoints, int nLevel)
 {
     if (!pDC->RectVisible(BitmapRect(&m_bmScore, SCORE_X, SCORE_Y)))
     {
@@ -215,7 +224,7 @@ void CTetrisView::DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel)
     pDC->SetTextColor(RGB(0, 0, 0));
     pDC->SetTextAlign(TA_RIGHT | TA_TOP);
     char sz[16];
-    int  an[3];
+    long  an[3];
     an[0] = nLines;
     an[1] = nPoints;
     an[2] = nLevel;
@@ -223,7 +232,7 @@ void CTetrisView::DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel)
     int y = SCORE_Y + 8;
     for (int i = 0; i < 3; i++)
     {
-        wsprintf(sz, "%d", an[i]);
+        wsprintf(sz, "%ld", an[i]);
         pDC->ExtTextOut(x, SCORE_Y + 8 + 50 * i, ETO_OPAQUE, NumberRect(i), sz, lstrlen(sz), NULL);
         y += 50;
     }
@@ -255,8 +264,8 @@ void CTetrisView::DrawBoard(CDC* pDC)
     // aligns with the bitmap's origin.
     mdc.SetViewportOrg(-rect.left, -rect.top);
 
-    // Fill the board rectangle with a black background.
-    mdc.PatBlt(rect.left, rect.top, rect.Width(), rect.Height(), BLACKNESS);    
+    // Fill the board rectangle with its background.color
+    mdc.FillRect(rect, &m_brBoard);    
 
     // Draw the grid, if active.
     if (m_bGrid)
@@ -338,6 +347,31 @@ CRect CTetrisView::NumberRect(int i) const
 {
     return CRect(SCORE_X +  96, SCORE_Y +  4 + 50 * i,
                  SCORE_X + 196, SCORE_Y + 46 + 50 * i);
+}      
+
+/////////////////////////////////////////////////////////////////////////////
+// High scores
+
+void CTetrisView::EnterHighScore()
+{
+    CTetrisApp* pApp = (CTetrisApp*)AfxGetApp();
+    CTetrisDoc* pDoc = GetDocument();
+    
+    if (pApp->IsHighScore(pDoc->GetPoints()))
+    {        
+        UpdateWindow();
+        CNameDlg nDlg;
+        nDlg.m_lPoints = pDoc->GetPoints();
+        nDlg.m_strName = pApp->GetPlayer();
+        if (nDlg.DoModal() == IDOK)
+        {
+            int idx = pApp->AddHighScore(nDlg.m_strName, pDoc->GetLines(), 
+                                         pDoc->GetPoints(), pDoc->GetLevel());                                         
+            CHighScoreDlg hsDlg;
+            hsDlg.m_nSelect = idx;
+            hsDlg.DoModal();
+        }
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -416,6 +450,7 @@ void CTetrisView::OnTimer(UINT nIDEvent)
         if (pDoc->IsGameOver())
         {
             KillTimer(ID_TIMER_DROP);
+            EnterHighScore();
         }
         else if (m_nInterval != pDoc->GetDropInterval())
         {
@@ -450,8 +485,35 @@ void CTetrisView::OnUpdateGamePause(CCmdUI* pCmdUI)
 void CTetrisView::OnKillFocus(CWnd* pNewWnd)
 {
     CView::OnKillFocus(pNewWnd);
-    if (!m_bPaused && !CSplashDlg::IsShown())
+    if (m_bAutoPause && !m_bPaused && !CSplashDlg::IsShown())
     {
         OnGamePause();
+    }
+}
+
+void CTetrisView::OnGameOptions()
+{
+    CTetrisDoc* pDoc = GetDocument();
+    COptionsDlg dlg;
+    dlg.m_nStartLevel = pDoc->GetStartLevel();
+    dlg.m_bGrid = m_bGrid;
+    dlg.m_bAutoPause = m_bAutoPause;
+    dlg.m_crBoard = m_crBoard;
+    if (dlg.DoModal() == IDOK)
+    {
+        pDoc->SetStartLevel(dlg.m_nStartLevel);
+        if (m_bGrid != dlg.m_bGrid)
+        {
+            m_bGrid = dlg.m_bGrid;                           
+            InvalidateRect(BoardRect(), FALSE);
+        }                   
+        m_bAutoPause = dlg.m_bAutoPause;
+        if (m_crBoard != dlg.m_crBoard)
+        {
+            m_crBoard = dlg.m_crBoard;
+            m_brBoard.DeleteObject();
+            m_brBoard.CreateSolidBrush(m_crBoard);
+            InvalidateRect(BoardRect(), FALSE);
+        }        
     }
 }

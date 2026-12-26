@@ -25,11 +25,31 @@
 // See tetris.cpp for the implementation of this class
 //
 
+struct HIGHSCORE
+{ 
+    CString strName;
+    int     nLines;
+    long    lPoints;
+    int     nLevel;    
+};
+
 class CTetrisApp : public CWinApp
 {
 public:
     CTetrisApp();
 
+    enum { NUM_SCORES = 10 };
+    int GetScoreCount()
+      { return m_nScores; }
+    HIGHSCORE GetScore(int i)
+      { return m_aScores[i]; }
+    CString GetPlayer()
+      { return m_strName; }
+    BOOL IsHighScore(long lPoints);
+    int AddHighScore(CString strName, int nLines, long lPoints, int nLevel);
+    void ClearScores()
+      { m_nScores = 0; }
+    
 // Overrides
     virtual BOOL InitInstance();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
@@ -39,8 +59,14 @@ public:
     //{{AFX_MSG(CTetrisApp)
     afx_msg void OnAppAbout();
     afx_msg void OnHelpHowtoplay();
+    afx_msg void OnGameHighscores();
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
+
+protected:
+    HIGHSCORE m_aScores[NUM_SCORES];
+    int     m_nScores;
+    CString m_strName;
 };
 
 

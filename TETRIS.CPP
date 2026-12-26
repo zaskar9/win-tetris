@@ -8,6 +8,8 @@
 #include "tetridoc.h"
 #include "tetrivw.h"
 #include "splash.h"
+#include "howtodlg.h"
+#include "hiscore.h"
 
 #include <stdlib.h>
 
@@ -23,6 +25,7 @@ BEGIN_MESSAGE_MAP(CTetrisApp, CWinApp)
     //{{AFX_MSG_MAP(CTetrisApp)
     ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
     ON_COMMAND(ID_HELP_HOWTOPLAY, OnHelpHowtoplay)
+    ON_COMMAND(ID_GAME_HIGHSCORES, OnGameHighscores)
     //}}AFX_MSG_MAP
     // Standard file based document commands
     ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
@@ -34,6 +37,18 @@ END_MESSAGE_MAP()
 
 CTetrisApp::CTetrisApp()
 {
+    m_nScores = 0;
+    /*
+    m_aScores[0].strName = "Michael";
+    m_aScores[0].lPoints = 27936;
+    m_aScores[0].nLevel = 6;
+    m_aScores[0].nLines = 45;
+    
+    m_aScores[1].strName = "Pascal";
+    m_aScores[1].lPoints = 12976;
+    m_aScores[1].nLevel = 4;
+    m_aScores[1].nLines = 29;
+    */
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -95,6 +110,44 @@ BOOL CTetrisApp::PreTranslateMessage(MSG* pMsg)
     }
 }
 
+BOOL CTetrisApp::IsHighScore(long lPoints)
+{
+    return lPoints > 0 && (m_nScores < NUM_SCORES || lPoints > m_aScores[NUM_SCORES - 1].lPoints);
+}
+
+int CTetrisApp::AddHighScore(CString strName, int nLines, long lPoints, int nLevel)
+{
+    int idx = 0;
+    // find correct index: m_aScores sorted in descending in lPoints
+    while (idx < m_nScores && lPoints < m_aScores[idx].lPoints)
+    {
+        idx++;
+    }
+    // this wasn't a high score after all
+    if (idx == NUM_SCORES)
+    {
+        return -1;
+    }
+    // increate the number of high scores
+    if (m_nScores < NUM_SCORES)
+    {
+        m_nScores++;
+    }    
+    // shift right from index to second last element
+    for (int i = m_nScores - 1; i > idx; i--)
+    {
+        m_aScores[i] = m_aScores[i - 1];
+    }
+    // insert the new high score at the index
+    m_aScores[idx].strName = strName;
+    m_aScores[idx].nLines  = nLines;
+    m_aScores[idx].lPoints = lPoints;
+    m_aScores[idx].nLevel  = nLevel;
+    // update the current player
+    m_strName = strName;
+    return idx;
+}
+
 /////////////////////////////////////////////////////////////////////////////
 // CAboutDlg dialog used for App About
 
@@ -116,7 +169,7 @@ protected:
     //{{AFX_MSG(CAboutDlg)
     virtual BOOL OnInitDialog();
     afx_msg void OnPaint();
-    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
+    afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
@@ -138,7 +191,7 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
     //{{AFX_MSG_MAP(CAboutDlg)
     ON_WM_PAINT()
-    ON_WM_LBUTTONDOWN()
+    ON_WM_LBUTTONUP()
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -154,12 +207,13 @@ void CTetrisApp::OnAppAbout()
 
 void CTetrisApp::OnHelpHowtoplay()
 {
-    AfxMessageBox("- LEFT, RIGHT, and DOWN arrow keys move the piece.\n"
-                  "- SPACE\trotates the piece.\n"
-                  "- P\tpauses the game.\n"
-                  "- R\ttoggles the grid.\n"
-                  "- S\ttoggles the sound on and off.",
-                  MB_OK | MB_ICONINFORMATION);
+    // AfxMessageBox("- LEFT, RIGHT, and DOWN arrow keys move the piece.\n"
+    //               "- SPACE\trotates the piece.\n"
+    //               "- P\tpauses the game.\n"
+    //               "- R\ttoggles the grid.\n"
+    //               "- S\ttoggles the sound on and off.",
+    //               MB_OK | MB_ICONINFORMATION);
+    CHowToPlayDlg::Open();
 }
 
 BOOL CAboutDlg::OnInitDialog()
@@ -192,14 +246,20 @@ void CAboutDlg::OnPaint()
     // Do not call CDialog::OnPaint() for painting messages
 }
 
-void CAboutDlg::OnLButtonDown(UINT nFlags, CPoint point)
+void CAboutDlg::OnLButtonUp(UINT nFlags, CPoint point)
 {
     if (m_rcPicture.PtInRect(point))
     {
-        EndDialog(IDOK);
+        OnOK();
     }
     else
     {
-        CDialog::OnLButtonDown(nFlags, point);
+        CDialog::OnLButtonUp(nFlags, point);
     }
+}
+
+void CTetrisApp::OnGameHighscores()
+{
+    CHighScoreDlg dlg;
+    dlg.DoModal();    
 }

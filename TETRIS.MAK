@@ -54,7 +54,11 @@ SBRS = STDAFX.SBR \
 		MAINFRM.SBR \
 		TETRIDOC.SBR \
 		TETRIVW.SBR \
-		SPLASH.SBR
+		SPLASH.SBR \
+		HOWTODLG.SBR \
+		OPTIONS.SBR \
+		NAMEDLG.SBR \
+		HISCORE.SBR
 
 
 TETRIS_RCDEP = c:\tetris\res\tetris.ico \
@@ -72,7 +76,9 @@ TETRIS_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
 	c:\tetris\mainfrm.h \
 	c:\tetris\tetridoc.h \
-	c:\tetris\tetrivw.h
+	c:\tetris\tetrivw.h \
+	c:\tetris\splash.h \
+	c:\tetris\howtodlg.h
 
 
 MAINFRM_DEP = c:\tetris\stdafx.h \
@@ -88,12 +94,35 @@ TETRIDOC_DEP = c:\tetris\stdafx.h \
 TETRIVW_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
 	c:\tetris\tetridoc.h \
-	c:\tetris\tetrivw.h
+	c:\tetris\tetrivw.h \
+	c:\tetris\splash.h \
+	c:\tetris\options.h \
+	c:\tetris\namedlg.h
 
 
 SPLASH_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
 	c:\tetris\splash.h
+
+
+HOWTODLG_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\howtodlg.h
+
+
+OPTIONS_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\options.h
+
+
+NAMEDLG_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\namedlg.h
+
+
+HISCORE_DEP = c:\tetris\stdafx.h \
+	c:\tetris\tetris.h \
+	c:\tetris\hiscore.h
 
 
 all:	$(PROJ).EXE $(PROJ).BSC
@@ -119,10 +148,23 @@ TETRIVW.OBJ:	TETRIVW.CPP $(TETRIVW_DEP)
 SPLASH.OBJ:	SPLASH.CPP $(SPLASH_DEP)
 	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c SPLASH.CPP
 
+HOWTODLG.OBJ:	HOWTODLG.CPP $(HOWTODLG_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c HOWTODLG.CPP
+
+OPTIONS.OBJ:	OPTIONS.CPP $(OPTIONS_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c OPTIONS.CPP
+
+NAMEDLG.OBJ:	NAMEDLG.CPP $(NAMEDLG_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c NAMEDLG.CPP
+
+HISCORE.OBJ:	HISCORE.CPP $(HISCORE_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c HISCORE.CPP
+
 
 $(PROJ).EXE::	TETRIS.RES
 
-$(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ SPLASH.OBJ $(OBJS_EXT) $(DEFFILE)
+$(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ SPLASH.OBJ \
+	HOWTODLG.OBJ OPTIONS.OBJ NAMEDLG.OBJ HISCORE.OBJ $(OBJS_EXT) $(DEFFILE)
 	echo >NUL @<<$(PROJ).CRF
 STDAFX.OBJ +
 TETRIS.OBJ +
@@ -130,6 +172,10 @@ MAINFRM.OBJ +
 TETRIDOC.OBJ +
 TETRIVW.OBJ +
 SPLASH.OBJ +
+HOWTODLG.OBJ +
+OPTIONS.OBJ +
+NAMEDLG.OBJ +
+HISCORE.OBJ +
 $(OBJS_EXT)
 $(PROJ).EXE
 $(MAPFILE)

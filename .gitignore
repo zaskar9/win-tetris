@@ -32,5 +32,9 @@ MSVC.BND
 *.VCW
 *.WSP
 
+# CodeView debugger session state and colors
+*.STS
+*.CVW
+
 # macOS
 .DS_Store

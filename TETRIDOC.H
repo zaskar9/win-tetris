@@ -15,12 +15,15 @@ public:
     enum { HINT_ALL = 0, HINT_PIECE = 1, HINT_BOARD = 2 };
     enum { MAX_LEVEL = 10 };
 protected:
-    BYTE m_aBoard[ROWS][COLS];            // game board stores piece numbers
-    int  m_nPiece;                        // current piece type
-    int  m_nRotation;                     // current piece rotation
-    int  m_xPos, m_yPos;                  // current piece position
-    int  m_nLines, m_nPoints, m_nLevel;   // game stats
-    BOOL m_bGameOver;                     // game over flag
+    BYTE m_aBoard[ROWS][COLS];   // game board stores piece numbers
+    int  m_nPiece;               // current piece type
+    int  m_nRotation;            // current piece rotation
+    int  m_xPos, m_yPos;         // current piece position
+    int  m_nLines;               // game stats
+    long m_nPoints;                           
+    int  m_nLevel;
+    BOOL m_bGameOver;            // game over flag
+    int  m_nStartLevel;          // starting level
 
 // Operations
 public:
@@ -33,12 +36,16 @@ public:
       { return m_nRotation; }                  
     int GetLines() const 
       { return m_nLines; }
-    int GetPoints() const
+    long GetPoints() const
       { return m_nPoints; }
     int GetLevel() const
       { return m_nLevel; }
     BOOL IsGameOver() const
-      { return m_bGameOver; }        
+      { return m_bGameOver; }
+    int GetStartLevel() const
+      { return m_nStartLevel; }
+    void SetStartLevel(int nStartLevel)
+      { m_nStartLevel = nStartLevel; }
     void Move(int dx, int dy);
     void Rotate();  
     void Drop();     

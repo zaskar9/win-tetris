@@ -42,16 +42,19 @@ protected:
     // State
     BOOL    m_bGrid;
     BOOL    m_bPaused;
+    BOOL    m_bAutoPause;
     CRect   m_rcPiece;
     CBitmap m_bmBoard;
     UINT    m_nInterval;
+    COLORREF m_crBoard;
+    CBrush  m_brBoard;
     
     // Drawing helpers
     void DrawCell(CDC* pDC, int col, int row, int nPiece);                            
     void DrawFrame(CDC* pDC);                                     
     void DrawGrid(CDC* pDC);
     void DrawBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y);
-    void DrawScore(CDC* pDC, int nLines, int nPoints, int nLevel);
+    void DrawScore(CDC* pDC, int nLines, long nPoints, int nLevel);
     void DrawBoard(CDC* pDC);
     
     // Locator functions
@@ -60,6 +63,9 @@ protected:
     CRect PieceRect();                                                  
     CRect BitmapRect(CBitmap* pBitmap, int x, int y);
     CRect NumberRect(int i) const;
+    
+    // High scores
+    void EnterHighScore();
     
 // Generated message map functions
 protected:
@@ -71,6 +77,7 @@ protected:
     afx_msg void OnGamePause();
     afx_msg void OnUpdateGamePause(CCmdUI* pCmdUI);
     afx_msg void OnKillFocus(CWnd* pNewWnd);
+    afx_msg void OnGameOptions();
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
