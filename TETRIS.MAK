@@ -58,7 +58,8 @@ SBRS = STDAFX.SBR \
 		HOWTODLG.SBR \
 		OPTIONS.SBR \
 		NAMEDLG.SBR \
-		HISCORE.SBR
+		HISCORE.SBR \
+		SCORE.SBR
 
 
 TETRIS_RCDEP = c:\tetris\res\tetris.ico \
@@ -74,55 +75,70 @@ STDAFX_DEP = c:\tetris\stdafx.h
 
 TETRIS_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\mainfrm.h \
 	c:\tetris\tetridoc.h \
 	c:\tetris\tetrivw.h \
 	c:\tetris\splash.h \
-	c:\tetris\howtodlg.h
+	c:\tetris\howtodlg.h \
+	c:\tetris\hiscore.h
 
 
 MAINFRM_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\mainfrm.h
 
 
 TETRIDOC_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\tetridoc.h
 
 
 TETRIVW_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\tetridoc.h \
 	c:\tetris\tetrivw.h \
 	c:\tetris\splash.h \
 	c:\tetris\options.h \
-	c:\tetris\namedlg.h
+	c:\tetris\namedlg.h \
+	c:\tetris\hiscore.h
 
 
 SPLASH_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\splash.h
 
 
 HOWTODLG_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\howtodlg.h
 
 
 OPTIONS_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\options.h
 
 
 NAMEDLG_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\namedlg.h
 
 
 HISCORE_DEP = c:\tetris\stdafx.h \
 	c:\tetris\tetris.h \
+	c:\tetris\score.h \
 	c:\tetris\hiscore.h
+
+
+SCORE_DEP = c:\tetris\stdafx.h \
+	c:\tetris\score.h
 
 
 all:	$(PROJ).EXE $(PROJ).BSC
@@ -160,11 +176,14 @@ NAMEDLG.OBJ:	NAMEDLG.CPP $(NAMEDLG_DEP)
 HISCORE.OBJ:	HISCORE.CPP $(HISCORE_DEP)
 	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c HISCORE.CPP
 
+SCORE.OBJ:	SCORE.CPP $(SCORE_DEP)
+	$(CPP) $(CFLAGS) $(CPPUSEPCHFLAG) /c SCORE.CPP
+
 
 $(PROJ).EXE::	TETRIS.RES
 
 $(PROJ).EXE::	STDAFX.OBJ TETRIS.OBJ MAINFRM.OBJ TETRIDOC.OBJ TETRIVW.OBJ SPLASH.OBJ \
-	HOWTODLG.OBJ OPTIONS.OBJ NAMEDLG.OBJ HISCORE.OBJ $(OBJS_EXT) $(DEFFILE)
+	HOWTODLG.OBJ OPTIONS.OBJ NAMEDLG.OBJ HISCORE.OBJ SCORE.OBJ $(OBJS_EXT) $(DEFFILE)
 	echo >NUL @<<$(PROJ).CRF
 STDAFX.OBJ +
 TETRIS.OBJ +
@@ -176,6 +195,7 @@ HOWTODLG.OBJ +
 OPTIONS.OBJ +
 NAMEDLG.OBJ +
 HISCORE.OBJ +
+SCORE.OBJ +
 $(OBJS_EXT)
 $(PROJ).EXE
 $(MAPFILE)

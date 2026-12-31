@@ -2,7 +2,7 @@
 
 [General Info]
 Version=1
-LastClass=CHighScoreDlg
+LastClass=CTetrisView
 LastTemplate=CDialog
 NewFileInclude1=#include "stdafx.h"
 NewFileInclude2=#include "tetris.h"
@@ -26,9 +26,9 @@ Class7=CHowToPlayDlg
 Class8=COptionsDlg
 Resource5=IDD_NAME
 Class9=CNameDlg
-Resource6=IDR_MAINFRAME
+Resource6=IDD_HIGHSCORES
 Class10=CHighScoreDlg
-Resource7=IDD_HIGHSCORES
+Resource7=IDR_MAINFRAME
 
 [CLS:CTetrisApp]
 Type=0
@@ -42,14 +42,14 @@ Type=0
 HeaderFile=tetridoc.h
 ImplementationFile=tetridoc.cpp
 Filter=N
-LastObject=ID_HELP_HOWTOPLAY
+LastObject=ID_FILE_SAVE
 
 [CLS:CTetrisView]
 Type=0
 HeaderFile=tetrivw.h
 ImplementationFile=tetrivw.cpp
 Filter=C
-LastObject=ID_GAME_OPTIONS
+LastObject=ID_FILE_SAVE
 
 [CLS:CMainFrame]
 Type=0
@@ -64,14 +64,6 @@ HeaderFile=tetris.cpp
 ImplementationFile=tetris.cpp
 Filter=D
 LastObject=CAboutDlg
-
-[ACL:IDR_MAINFRAME]
-Type=1
-Command1=ID_FILE_NEW
-Command2=ID_GAME_PAUSE
-Command3=ID_GAME_GRID
-CommandCount=3
-Class=CTetrisView
 
 [CLS:CSplashDlg]
 Type=0
@@ -129,19 +121,6 @@ ImplementationFile=hiscore.cpp
 Filter=D
 LastObject=IDCLEAR
 
-[MNU:IDR_MAINFRAME]
-Type=1
-Command1=ID_FILE_NEW
-Command2=ID_GAME_PAUSE
-Command3=ID_GAME_GRID
-Command4=ID_GAME_OPTIONS
-Command5=ID_GAME_HIGHSCORES
-Command6=ID_APP_EXIT
-Command7=ID_HELP_HOWTOPLAY
-Command8=ID_APP_ABOUT
-CommandCount=8
-Class=CTetrisView
-
 [DLG:IDD_ABOUTBOX]
 Type=1
 ControlCount=4
@@ -178,7 +157,7 @@ Class=COptionsDlg
 
 [DLG:IDD_HIGHSCORES]
 Type=1
-ControlCount=7
+ControlCount=8
 Control1=IDC_STATIC,static,1342308352
 Control2=IDC_STATIC,static,1342308352
 Control3=IDC_STATIC,static,1342308352
@@ -186,5 +165,31 @@ Control4=IDC_STATIC,static,1342308352
 Control5=IDC_SCORES,listbox,1352728961
 Control6=IDOK,button,1342242817
 Control7=IDCLEAR,button,1342242816
+Control8=IDC_STATIC,static,1342308352
 Class=CHighScoreDlg
+
+[ACL:IDR_MAINFRAME]
+Type=1
+Command1=ID_FILE_NEW
+Command2=ID_FILE_OPEN
+Command3=ID_GAME_PAUSE
+Command4=ID_GAME_GRID
+Command5=ID_FILE_SAVE
+CommandCount=5
+Class=CTetrisView
+
+[MNU:IDR_MAINFRAME]
+Type=1
+Command1=ID_FILE_NEW
+Command2=ID_FILE_OPEN
+Command3=ID_FILE_SAVE
+Command4=ID_GAME_PAUSE
+Command5=ID_GAME_GRID
+Command6=ID_GAME_OPTIONS
+Command7=ID_GAME_HIGHSCORES
+Command8=ID_APP_EXIT
+Command9=ID_HELP_HOWTOPLAY
+Command10=ID_APP_ABOUT
+CommandCount=10
+Class=CTetrisView
 

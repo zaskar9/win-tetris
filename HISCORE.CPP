@@ -43,8 +43,8 @@ BOOL CHighScoreDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
 
-    int tabs[4] = { 16, 100, 140, 170 };
-    m_lbScores.SetTabStops(4, tabs);
+    int tabs[5] = { 16, 100, 140, 170, 200 };
+    m_lbScores.SetTabStops(5, tabs);
     
     CTetrisApp* pApp = (CTetrisApp*)AfxGetApp();
     
@@ -59,9 +59,15 @@ BOOL CHighScoreDlg::OnInitDialog()
     char sz[80];
     for (int i = 0; i < pApp->GetScoreCount(); i++)
     {
-        const HIGHSCORE& hs = pApp->GetScore(i);
-        wsprintf(sz, "%d.\t%s\t%ld\t%d\t%d", 
-                 i + 1, (LPCSTR)hs.strName, hs.lPoints, hs.nLines, hs.nLevel);
+        const CHighScore* pScore = pApp->GetScore(i);
+        CString strDate = pScore->m_time.Format("%y-%m-%d");
+        wsprintf(sz, "%d.\t%s\t%ld\t%d\t%d\t%s", 
+                 i + 1, 
+                 (LPCSTR)pScore->m_strName, 
+                 pScore->m_lPoints,
+                 pScore->m_nLines, 
+                 pScore->m_nLevel,
+                 (LPCSTR)strDate);
         m_lbScores.AddString(sz);
     }
     
@@ -77,7 +83,7 @@ BOOL CHighScoreDlg::OnInitDialog()
 void CHighScoreDlg::OnClickedClear()
 {
     if (AfxMessageBox("Are you sure that you want to delete all previous high scores?",
-                      MB_YESNO, MB_ICONQUESTION) == IDYES)
+                      MB_YESNO | MB_ICONQUESTION) == IDYES)
     {
         ((CTetrisApp*)AfxGetApp())->ClearScores();
         m_lbScores.ResetContent();

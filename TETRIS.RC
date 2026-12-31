@@ -58,6 +58,9 @@ BEGIN
     POPUP "&Game"
     BEGIN
         MENUITEM "&New Game\tCtrl+N",           ID_FILE_NEW
+        MENUITEM "&Open Game...\tCtrl+O",       ID_FILE_OPEN
+        MENUITEM "&Save Game\tCtrl+S",          ID_FILE_SAVE
+        MENUITEM SEPARATOR
         MENUITEM "&Pause\tP",                   ID_GAME_PAUSE
         MENUITEM "&Grid\tR",                    ID_GAME_GRID
         MENUITEM "&Options...",                 ID_GAME_OPTIONS
@@ -82,8 +85,10 @@ END
 IDR_MAINFRAME ACCELERATORS PRELOAD MOVEABLE PURE 
 BEGIN
     "N",            ID_FILE_NEW,            VIRTKEY,CONTROL, NOINVERT
+    "O",            ID_FILE_OPEN,           VIRTKEY,CONTROL, NOINVERT
     "P",            ID_GAME_PAUSE,          VIRTKEY,NOINVERT
     "R",            ID_GAME_GRID,           VIRTKEY,NOINVERT
+    "S",            ID_FILE_SAVE,           VIRTKEY,CONTROL, NOINVERT
 END
 
 
@@ -160,7 +165,7 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,109,48,50,14
 END
 
-IDD_HIGHSCORES DIALOG DISCARDABLE  0, 0, 221, 151
+IDD_HIGHSCORES DIALOG DISCARDABLE  0, 0, 246, 151
 STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
 CAPTION "High Scores"
 FONT 8, "MS Sans Serif"
@@ -169,10 +174,11 @@ BEGIN
     LTEXT           "Points",IDC_STATIC,105,7,29,10
     LTEXT           "Lines",IDC_STATIC,145,7,30,10
     LTEXT           "Level",IDC_STATIC,175,7,30,10
-    LISTBOX         IDC_SCORES,5,20,210,105,LBS_USETABSTOPS | 
+    LISTBOX         IDC_SCORES,5,20,235,105,LBS_USETABSTOPS | 
                     LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
-    DEFPUSHBUTTON   "OK",IDOK,53,131,50,14
-    PUSHBUTTON      "Clear",IDCLEAR,119,131,49,14
+    DEFPUSHBUTTON   "OK",IDOK,65,131,50,14
+    PUSHBUTTON      "Clear",IDCLEAR,131,131,49,14
+    LTEXT           "Date",IDC_STATIC,205,7,30,10
 END
 
 
@@ -193,7 +199,7 @@ IDB_COPYRIGHT           BITMAP  DISCARDABLE     "RES\\COPY.BMP"
 
 STRINGTABLE PRELOAD DISCARDABLE 
 BEGIN
-    IDR_MAINFRAME           "Tetris\nGame\nTetris"
+    IDR_MAINFRAME           "Tetris\nGame\nTetris\nTetris Games (*.tet)\n.tet"
 END
 
 STRINGTABLE PRELOAD DISCARDABLE 

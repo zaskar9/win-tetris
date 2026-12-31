@@ -78,7 +78,8 @@ protected:
     afx_msg void OnUpdateGamePause(CCmdUI* pCmdUI);
     afx_msg void OnKillFocus(CWnd* pNewWnd);
     afx_msg void OnGameOptions();
-    //}}AFX_MSG
+	afx_msg void OnUpdateFileSave(CCmdUI* pCmdUI);
+	//}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };
 

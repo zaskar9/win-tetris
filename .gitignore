@@ -38,3 +38,7 @@ MSVC.BND
 
 # macOS
 .DS_Store
+
+# Tetris for Windows 3.1
+*.SCO
+*.TET

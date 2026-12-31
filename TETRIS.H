@@ -6,6 +6,7 @@
 #endif
 
 #include "resource.h"       // main symbols
+#include "score.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // Layout of the window, in pixels of the client area
@@ -25,14 +26,6 @@
 // See tetris.cpp for the implementation of this class
 //
 
-struct HIGHSCORE
-{ 
-    CString strName;
-    int     nLines;
-    long    lPoints;
-    int     nLevel;    
-};
-
 class CTetrisApp : public CWinApp
 {
 public:
@@ -40,18 +33,18 @@ public:
 
     enum { NUM_SCORES = 10 };
     int GetScoreCount()
-      { return m_nScores; }
-    HIGHSCORE GetScore(int i)
-      { return m_aScores[i]; }
+      { return m_aScores.GetSize(); }
+    const CHighScore* GetScore(int i)
+      { return (const CHighScore*)m_aScores[i]; }
     CString GetPlayer()
       { return m_strName; }
     BOOL IsHighScore(long lPoints);
     int AddHighScore(CString strName, int nLines, long lPoints, int nLevel);
-    void ClearScores()
-      { m_nScores = 0; }
+    void ClearScores();
     
 // Overrides
     virtual BOOL InitInstance();
+    virtual int  ExitInstance();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 // Implementation
@@ -64,9 +57,13 @@ public:
     DECLARE_MESSAGE_MAP()
 
 protected:
-    HIGHSCORE m_aScores[NUM_SCORES];
-    int     m_nScores;
-    CString m_strName;
+    CObArray m_aScores;
+    CString  m_strName;
+                      
+    void LoadScores();                  
+    void SaveScores();
+    void RemoveScores();
+    CString GetScoreFile() const;
 };
 
 

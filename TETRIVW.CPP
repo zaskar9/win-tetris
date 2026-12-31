@@ -46,6 +46,7 @@ BEGIN_MESSAGE_MAP(CTetrisView, CView)
     ON_UPDATE_COMMAND_UI(ID_GAME_PAUSE, OnUpdateGamePause)
     ON_WM_KILLFOCUS()
     ON_COMMAND(ID_GAME_OPTIONS, OnGameOptions)
+    ON_UPDATE_COMMAND_UI(ID_FILE_SAVE, OnUpdateFileSave)
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -516,4 +517,9 @@ void CTetrisView::OnGameOptions()
             InvalidateRect(BoardRect(), FALSE);
         }        
     }
+}
+
+void CTetrisView::OnUpdateFileSave(CCmdUI* pCmdUI)
+{
+    pCmdUI->Enable(!GetDocument()->IsGameOver());    
 }

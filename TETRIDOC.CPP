@@ -68,7 +68,7 @@ BOOL CTetrisDoc::OnNewDocument()
     }
     // Reset the game statistics
     m_nLines = 0;
-    m_nPoints = 0;
+    m_lPoints = 0;
     m_nLevel = m_nStartLevel;
     m_bGameOver = FALSE;    
     // Chose the first piece at random
@@ -80,13 +80,62 @@ BOOL CTetrisDoc::OnNewDocument()
 /////////////////////////////////////////////////////////////////////////////
 // CTetrisDoc serialization
 
+static const WORD wSignature = 0x3154;
+
 void CTetrisDoc::Serialize(CArchive& ar)
 {
+    int row, col;
     if (ar.IsStoring())
     {
+        ar << wSignature;
+        for (row = 0; row < ROWS; row++)
+        {
+            for (col = 0; col < COLS; col++)
+            {
+                ar << m_aBoard[row][col];
+            }
+        }
+        ar << (WORD)m_nPiece 
+           << (WORD)m_nRotation 
+           << (WORD)m_xPos 
+           << (WORD)m_yPos
+           << (WORD)m_nLines 
+           <<       m_lPoints 
+           << (WORD)m_nLevel 
+           << (WORD)m_nStartLevel;
     }
     else
     {
+        WORD w;
+        ar >> w;
+        if (w != wSignature)
+        {
+            AfxThrowArchiveException(CArchiveException::badSchema);
+        }
+        for (row = 0; row < ROWS; row++)
+        {
+            for (col = 0; col < COLS; col++)
+            {
+                ar >> m_aBoard[row][col];
+            }
+        }
+        WORD nPiece, nRotation, xPos, yPos, nLines, nLevel, nStartLevel;
+        ar >> nPiece 
+           >> nRotation 
+           >> xPos 
+           >> yPos 
+           >> nLines 
+           >> m_lPoints 
+           >> nLevel
+           >> nStartLevel;
+        m_nPiece = nPiece;
+        m_nRotation = nRotation;
+        m_xPos = xPos;
+        m_yPos = yPos;
+        m_nLines = nLines;
+        m_nLevel = nLevel;
+        m_nStartLevel = nStartLevel;
+        m_bGameOver = FALSE;
     }
 }
 
@@ -179,7 +228,7 @@ void CTetrisDoc::Drop()
         PlacePiece();
         int nLines = RemoveLines();
         m_nLines += nLines;
-        m_nPoints += 100 * nLines * m_nLevel + anPoints[m_nPiece - 1];
+        m_lPoints += 100 * nLines * m_nLevel + anPoints[m_nPiece - 1];
         int nLevel = m_nStartLevel + m_nLines / 10;
         m_nLevel = nLevel < MAX_LEVEL ? nLevel : MAX_LEVEL;
         if (IsTopRowTaken())
@@ -259,4 +308,3 @@ UINT CTetrisDoc::GetDropInterval() const
 {
     return (12 - m_nLevel) * 55;
 }
-          

@@ -20,7 +20,7 @@ protected:
     int  m_nRotation;            // current piece rotation
     int  m_xPos, m_yPos;         // current piece position
     int  m_nLines;               // game stats
-    long m_nPoints;                           
+    long m_lPoints;                           
     int  m_nLevel;
     BOOL m_bGameOver;            // game over flag
     int  m_nStartLevel;          // starting level
@@ -37,7 +37,7 @@ public:
     int GetLines() const 
       { return m_nLines; }
     long GetPoints() const
-      { return m_nPoints; }
+      { return m_lPoints; }
     int GetLevel() const
       { return m_nLevel; }
     BOOL IsGameOver() const

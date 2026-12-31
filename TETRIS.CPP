@@ -37,18 +37,6 @@ END_MESSAGE_MAP()
 
 CTetrisApp::CTetrisApp()
 {
-    m_nScores = 0;
-    /*
-    m_aScores[0].strName = "Michael";
-    m_aScores[0].lPoints = 27936;
-    m_aScores[0].nLevel = 6;
-    m_aScores[0].nLines = 45;
-    
-    m_aScores[1].strName = "Pascal";
-    m_aScores[1].lPoints = 12976;
-    m_aScores[1].nLevel = 4;
-    m_aScores[1].nLines = 29;
-    */
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -67,7 +55,6 @@ BOOL CTetrisApp::InitInstance()
     LoadStdProfileSettings();  // Load standard INI file options (including MRU)
 
     // Register document templates
-
     AddDocTemplate(new CSingleDocTemplate(IDR_MAINFRAME,
             RUNTIME_CLASS(CTetrisDoc),
             RUNTIME_CLASS(CMainFrame),     // main SDI frame window
@@ -75,6 +62,9 @@ BOOL CTetrisApp::InitInstance()
 
     // initialize random numbers
     srand((unsigned)GetTickCount());
+    
+    // load high scores
+    LoadScores();
 
     // create a new (empty) document
     OnFileNew();
@@ -87,7 +77,13 @@ BOOL CTetrisApp::InitInstance()
     }                         
 
     return TRUE;
-}                    
+}                  
+
+int CTetrisApp::ExitInstance()
+{
+    RemoveScores();
+    return CWinApp::ExitInstance();
+}  
 
 BOOL CTetrisApp::PreTranslateMessage(MSG* pMsg)
 {
@@ -112,14 +108,14 @@ BOOL CTetrisApp::PreTranslateMessage(MSG* pMsg)
 
 BOOL CTetrisApp::IsHighScore(long lPoints)
 {
-    return lPoints > 0 && (m_nScores < NUM_SCORES || lPoints > m_aScores[NUM_SCORES - 1].lPoints);
+    return lPoints > 0 && (GetScoreCount() < NUM_SCORES || lPoints > GetScore(NUM_SCORES - 1)->m_lPoints);
 }
 
 int CTetrisApp::AddHighScore(CString strName, int nLines, long lPoints, int nLevel)
 {
     int idx = 0;
     // find correct index: m_aScores sorted in descending in lPoints
-    while (idx < m_nScores && lPoints < m_aScores[idx].lPoints)
+    while (idx < GetScoreCount() && lPoints < GetScore(idx)->m_lPoints)
     {
         idx++;
     }
@@ -128,24 +124,101 @@ int CTetrisApp::AddHighScore(CString strName, int nLines, long lPoints, int nLev
     {
         return -1;
     }
-    // increate the number of high scores
-    if (m_nScores < NUM_SCORES)
-    {
-        m_nScores++;
-    }    
-    // shift right from index to second last element
-    for (int i = m_nScores - 1; i > idx; i--)
-    {
-        m_aScores[i] = m_aScores[i - 1];
-    }
     // insert the new high score at the index
-    m_aScores[idx].strName = strName;
-    m_aScores[idx].nLines  = nLines;
-    m_aScores[idx].lPoints = lPoints;
-    m_aScores[idx].nLevel  = nLevel;
+    CHighScore* score = new CHighScore(strName, nLines, lPoints, nLevel);
+    m_aScores.InsertAt(idx, score);
+    if (m_aScores.GetSize() > NUM_SCORES)
+    {
+        delete m_aScores[NUM_SCORES];
+        m_aScores.RemoveAt(NUM_SCORES);
+    }
+    SaveScores();
     // update the current player
     m_strName = strName;
     return idx;
+}
+
+void CTetrisApp::ClearScores()
+{
+    RemoveScores();
+    SaveScores();
+}    
+
+void CTetrisApp::RemoveScores()
+{
+    for (int i = 0; i < GetScoreCount(); i++)
+    {
+        delete m_aScores[i];
+    }
+    m_aScores.RemoveAll();
+}
+
+void CTetrisApp::LoadScores()
+{
+    CString strPath = GetScoreFile();
+    CFile file;
+    CFileException fe;
+    if (file.Open(strPath, CFile::modeRead | CFile::shareDenyWrite, &fe))
+    {
+        CArchive ar(&file, CArchive::load | CArchive::bNoFlushOnDelete);
+        TRY
+        {
+            m_aScores.Serialize(ar);
+            ar.Close();
+            file.Close();
+        }
+        CATCH_ALL(e)
+        {
+            file.Abort();
+            RemoveScores();
+            AfxMessageBox("The high scores table cannot be loaded.", 
+                          MB_OK | MB_ICONEXCLAMATION);
+        }
+        END_CATCH_ALL
+    }
+}                                  
+
+void CTetrisApp::SaveScores()
+{                  
+    CString strPath = GetScoreFile();
+    CString strTemp = strPath.Left(strPath.ReverseFind('.') + 1) + "$$$";
+    CFile file;
+    CFileException fe;
+    if (!file.Open(strTemp, CFile::modeCreate | CFile::modeWrite | 
+                   CFile::shareExclusive, &fe))
+    {    
+        AfxMessageBox("The high scores table cannot be saved.", 
+                      MB_OK | MB_ICONEXCLAMATION);
+        return;
+    }
+    CArchive ar(&file, CArchive::store | CArchive::bNoFlushOnDelete);
+    TRY
+    {
+        m_aScores.Serialize(ar);
+        ar.Close();
+        file.Close();
+        CFileStatus status;
+        if (CFile::GetStatus(strPath, status))
+        {
+            CFile::Remove(strPath);
+        }
+        CFile::Rename(strTemp, strPath);
+    }
+    CATCH_ALL(e)
+    {
+        file.Abort();
+        AfxMessageBox("The high scores table cannot be saved.",
+                      MB_OK | MB_ICONEXCLAMATION);
+    }
+    END_CATCH_ALL
+}
+
+CString CTetrisApp::GetScoreFile() const
+{
+    char szPath[_MAX_PATH];
+    GetModuleFileName(AfxGetApp()->m_hInstance, szPath, sizeof(szPath));
+    CString strPath = szPath;
+    return strPath.Left(strPath.ReverseFind('.') + 1) + "SCO"; 
 }
 
 /////////////////////////////////////////////////////////////////////////////
